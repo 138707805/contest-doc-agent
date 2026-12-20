@@ -32,7 +32,7 @@ sub = {
     "repository": "https://github.com/138707805/contest-doc-agent",
     "commit": commit,
     "commit_url": f"https://github.com/138707805/contest-doc-agent/tree/{commit}",
-    "commit_note": "commit은 코드·데이터·기록이 고정된 커밋. 설명서 PDF·영상·이 ZIP은 그 다음 커밋에서 추가됨",
+    "commit_note": "commit은 코드·데이터·기록·데모 영상이 고정된 커밋. 이 해시를 담는 설명서 PDF·submission.json·ZIP은 바로 다음 커밋에서 추가됨",
     "demo_url": "https://contest-doc-agent.pages.dev (배포 예정 주소)",
     "execution_mode": {"engine": "rule-policy", "llm_called": False,
                        "note": "deepagents 그래프·서브에이전트·도구·승인 인터럽트는 실제 실행, LLM 판단 자리는 결정적 규칙 엔진 정책(모델 호출 없음). "
