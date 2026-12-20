@@ -7,8 +7,8 @@
   "competition": "2026 LangChain Personal Agent Hackathon (https://aifactory.space/ko/competitions/9326)",
   "summary": "공모전·해커톤을 여러 개 동시에 준비하는 1인 참가자를 위한 Deep Agents 비서. 공고문·정정 공지·초안·제출 요청이 오면 원문과 이전 상태를 읽고, 실제로 바뀐 것만 반영(중복·변경 없음은 침묵+이유 기록)하며, 요구사항 대조 체크리스트·변경점 일정표·근거 붙은 문의 초안을 만들고, 외부 제출은 승인 카드에서 [승인]한 뒤에만 실행한다.",
   "repository": "https://github.com/138707805/contest-doc-agent",
-  "commit": "bf1ac14bd0df8fd6817537f4b48bae9bd0e4f5ec",
-  "commit_url": "https://github.com/138707805/contest-doc-agent/tree/bf1ac14bd0df8fd6817537f4b48bae9bd0e4f5ec",
+  "commit": "fc04ef74e89cb9f6618da05d23d43f9edd2fa1d9",
+  "commit_url": "https://github.com/138707805/contest-doc-agent/tree/fc04ef74e89cb9f6618da05d23d43f9edd2fa1d9",
   "commit_note": "commit은 코드·데이터·기록·데모 영상·배포 대응(Workers AI 폴백 체인)이 고정된 커밋. 이 해시를 담는 설명서 PDF·submission.json·ZIP은 바로 다음 커밋에서 갱신됨",
   "demo_url": "https://contest-doc-agent.pages.dev",
   "execution_mode": {
@@ -24,12 +24,13 @@
     "demo_video": {
       "path": "docs/demo.mp4",
       "duration_sec": 165.5,
-      "size_bytes": 33490675,
+      "size_bytes": 33262145,
       "codecs": [
         "h264",
         "aac"
       ],
-      "resolution": "1920x1080"
+      "resolution": "1920x1080",
+      "source": "배포 주소 https://contest-doc-agent.pages.dev 화면을 Playwright로 조작·녹화 (scripts/record_demo.cjs)"
     },
     "readme": "README.md",
     "example_data": "example/",
