@@ -35,22 +35,51 @@ def _args(inputs) -> dict:
     return {k: v for k, v in inputs.items() if k not in ("runtime", "tool_call_id", "state", "config")}
 
 
+# 단계 요약은 300자에서 잘리므로 큰 인자(evidence 목록)가 앞에 오면 정작 보여 줄 내용(kind·title·markdown)이 잘린다.
+# LLM이 도구 인자를 어떤 순서로 넘기든 화면에 보여 줄 핵심 키를 앞에 둔다.
+_SUMMARY_KEY_ORDER = ("kind", "title", "markdown", "decision", "reason", "status_updates", "highlight_changes",
+                      "destination", "channel", "files", "summary", "subagent_type", "notice_id", "path", "analysis")
+
+
+def _summary_args(args: dict) -> dict:
+    ordered = {k: args[k] for k in _SUMMARY_KEY_ORDER if k in args}
+    ordered.update({k: v for k, v in args.items() if k not in ordered})
+    return ordered
+
+
 class TraceHandler(BaseCallbackHandler):
     def __init__(self, ctx: RunContext):
         self.ctx = ctx
         self.pending: dict = {}
+        self.llm_started: dict = {}
 
-    def on_chat_model_start(self, serialized, messages, **kwargs):
-        pass  # 모델 시작은 on_llm_end에서 결과와 함께 한 번만 기록
+    def on_chat_model_start(self, serialized, messages, *, run_id=None, **kwargs):
+        if run_id is not None:
+            self.llm_started[run_id] = time.monotonic()
 
-    def on_llm_end(self, response, **kwargs):
+    def on_llm_end(self, response, *, run_id=None, **kwargs):
         msg = getattr(response.generations[0][0], "message", None)
         if msg is None:
             return
         calls = [c["name"] for c in getattr(msg, "tool_calls", [])]
         text = msg.content if isinstance(msg.content, str) else json.dumps(msg.content, ensure_ascii=False)
         self.ctx.step("model" if calls else "final", "판단" if calls else "최종 응답", _clip(text, 600), next_tools=calls)
+        # 실제 LLM 호출 추적: 모델명·토큰 사용량·응답 시간을 기록한다(규칙 정책 모델은 llm_output이 비어 기록되지 않음).
+        out = response.llm_output or {}
+        usage = out.get("token_usage") or out.get("usage") or {}
+        t0 = self.llm_started.pop(run_id, None) if run_id is not None else None
+        model = out.get("model_name") or out.get("model") or (kwargs.get("metadata") or {}).get("ls_model_name")
+        if model or usage:
+            self.ctx.llm_calls.append({"agent": self.ctx.agent, "model": model,
+                                       "prompt_tokens": int(usage.get("prompt_tokens") or 0),
+                                       "completion_tokens": int(usage.get("completion_tokens") or 0),
+                                       "total_tokens": int(usage.get("total_tokens") or 0),
+                                       "ms": int((time.monotonic() - t0) * 1000) if t0 else None,
+                                       "tool_calls": calls, "text_preview": _clip(text, 300)})
 
+    def on_llm_error(self, error, *, run_id=None, **kwargs):
+        self.llm_started.pop(run_id, None)
+        self.ctx.step("model_error", self.ctx.agent, str(error)[:300])
     def on_tool_start(self, serialized, input_str, *, run_id, inputs=None, **kwargs):
         name = (serialized or {}).get("name") or kwargs.get("name", "?")
         args = _args(inputs if inputs is not None else input_str)
@@ -62,7 +91,7 @@ class TraceHandler(BaseCallbackHandler):
             ctx.step("subagent_start", sub, _clip(str(args.get("description", "")), 300))
             ctx.agent_stack.append(sub)
         else:
-            ctx.step("tool", name, _clip(json.dumps(args, ensure_ascii=False, default=str), 300))
+            ctx.step("tool", name, _clip(json.dumps(_summary_args(args), ensure_ascii=False, default=str), 300))
         self.pending[run_id] = (name, args, ctx.agent if name != "task" else ctx.agent_stack[-2], time.monotonic())
 
     def on_tool_end(self, output, *, run_id, **kwargs):

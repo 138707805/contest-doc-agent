@@ -76,6 +76,7 @@ class RunContext:
     state_writes: list = field(default_factory=list)
     approval: dict | None = None
     executed: list = field(default_factory=list)
+    llm_calls: list = field(default_factory=list)  # LLM 모드에서 실제 모델 호출별 사용량·응답 추적
     agent_stack: list = field(default_factory=lambda: ["orchestrator"])
 
     @property

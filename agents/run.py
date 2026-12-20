@@ -79,11 +79,19 @@ def run_case(case_id: str, decision: dict | None = None, force_policy: bool = Fa
         CURRENT.reset(token)
     after = _store_view(ev["received_at"])
     last = ctx.notes[-1] if ctx.notes else {"decision": "unknown", "reason": ""}
+    llm_calls = ctx.llm_calls
+    llm_usage = {"called": bool(info.get("llm_called")), "calls": len(llm_calls),
+                 "models": sorted({c["model"] for c in llm_calls if c.get("model")}),
+                 "prompt_tokens": sum(c.get("prompt_tokens", 0) for c in llm_calls),
+                 "completion_tokens": sum(c.get("completion_tokens", 0) for c in llm_calls),
+                 "total_tokens": sum(c.get("total_tokens", 0) for c in llm_calls),
+                 "latency_ms": sum(c.get("ms") or 0 for c in llm_calls)}
     record = {
         "case_id": case_id, "title": ev["title"],
         "mode": {**info, "framework": f"deepagents {md.version('deepagents')} / langchain {md.version('langchain')} / langgraph {md.version('langgraph')}",
-                 "label": "Deep Agents 그래프 실행 + 규칙 엔진 정책(모델 호출 없음)" if info["engine"] == "rule-policy" else f"Deep Agents + LLM({info['model']})"},
+                 "label": "Deep Agents 그래프 실행 + 규칙 엔진 정책(모델 호출 없음)" if info["engine"] == "rule-policy" else f"Deep Agents + 실제 LLM({info['model']}) 판단"},
         "langsmith": ls,
+        "llm_usage": llm_usage,
         "run": {"started_at": started, "duration_ms": ctx.steps[-1]["t_ms"] if ctx.steps else 0},
         "input": {"event": ev, "attachment_head": (EXAMPLE / ev["attachment"]).read_text(encoding="utf-8").splitlines()[:6]},
         "deep_agents": {"todos": todos, "subagents_used": sorted({s["name"] for s in ctx.steps if s["type"] == "subagent_start"}),

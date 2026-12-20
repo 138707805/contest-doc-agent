@@ -2,22 +2,33 @@
   "case_id": "c6",
   "title": "제출 승인 요청 — 누리 챌린지 개발계획서(이메일 발송)",
   "mode": {
-    "engine": "rule-policy",
-    "provider": "none",
-    "model": "RulePolicyModel(결정적 규칙 엔진)",
-    "base_url": null,
-    "llm_called": false,
-    "note": "모델 API 호출 없음. deepagents 그래프·도구·서브에이전트·승인 인터럽트는 실제로 실행되고, LLM이 내릴 판단 자리를 규칙 엔진(agents/rules.py)의 결정적 절차가 대신했다.",
+    "engine": "llm",
+    "provider": "openai-compatible",
+    "model": "gemini-3.5-flash-lite",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "llm_called": true,
+    "note": "OpenAI 호환 Chat Completions API로 실제 LLM을 호출했다. 계획·도구 선택·요구사항 추출·변경 판별·초안 점검·문의 초안을 모델이 판단했고, 호출별 모델명·토큰 사용량은 records의 llm_usage에 기록했다. 일정표·체크리스트 서식과 저장소 저장은 결정적 보조 도구(write_schedule, format_checklist 등)가 맡는다.",
     "framework": "deepagents 0.7.53 / langchain 1.7.0 / langgraph 1.3.5",
-    "label": "Deep Agents 그래프 실행 + 규칙 엔진 정책(모델 호출 없음)"
+    "label": "Deep Agents + 실제 LLM(gemini-3.5-flash-lite) 판단"
   },
   "langsmith": {
     "enabled": false,
     "note": "LangSmith 키 없음 — 앱 내 trace(records/*.json)만 기록"
   },
+  "llm_usage": {
+    "called": true,
+    "calls": 15,
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "prompt_tokens": 131964,
+    "completion_tokens": 4221,
+    "total_tokens": 136185,
+    "latency_ms": 66359
+  },
   "run": {
-    "started_at": "2026-12-20T18:03:33+09:00",
-    "duration_ms": 173
+    "started_at": "2026-12-21T07:15:53+09:00",
+    "duration_ms": 66529
   },
   "input": {
     "event": {
@@ -58,7 +69,7 @@
         "status": "completed"
       },
       {
-        "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
+        "content": "승인 카드로 제출 요청",
         "status": "completed"
       },
       {
@@ -72,18 +83,18 @@
     "steps": [
       {
         "i": 1,
-        "t_ms": 57,
+        "t_ms": 2407,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "제출 요청. 외부 전송이므로 재점검 후 승인 카드로만 진행한다.",
+        "summary": "",
         "next_tools": [
           "write_todos"
         ]
       },
       {
         "i": 2,
-        "t_ms": 61,
+        "t_ms": 2410,
         "agent": "orchestrator",
         "type": "plan",
         "name": "write_todos",
@@ -94,52 +105,52 @@
             "status": "in_progress"
           },
           {
-            "content": "체크리스트 저장",
-            "status": "pending"
+            "status": "pending",
+            "content": "체크리스트 저장"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "pending"
+            "status": "pending",
+            "content": "승인 카드로 제출 요청"
           },
           {
-            "content": "결과 기록",
-            "status": "pending"
+            "status": "pending",
+            "content": "결과 기록"
           }
         ]
       },
       {
         "i": 3,
-        "t_ms": 66,
+        "t_ms": 6792,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "초안 검수자 호출",
+        "summary": "",
         "next_tools": [
           "task"
         ]
       },
       {
         "i": 4,
-        "t_ms": 69,
+        "t_ms": 6796,
         "agent": "orchestrator",
         "type": "subagent_start",
         "name": "draft-reviewer",
-        "summary": "제출 직전 재점검: 초안을 원문 그대로 읽고 요구사항과 대조해 통과/주의/위험 체크리스트를 만들어라.\n```json\n{\"draft_path\": \"drafts/B_plan_final.txt\", \"notice_id\": \"NURI-2026-005\"}\n```"
+        "summary": "제출 직전 재점검: 초안을 원문 그대로 읽고 요구사항과 대조해 통과/주의/위험 체크리스트를 만들어라.\n```json\n{\"draft_path\": \"drafts/B_plan_final.txt\", \"notice_id\": \"NURI-2026-005\", \"now\": \"2026-12-20T22:10:00+09:00\"}\n```"
       },
       {
         "i": 5,
-        "t_ms": 76,
+        "t_ms": 11819,
         "agent": "draft-reviewer",
         "type": "model",
         "name": "판단",
-        "summary": "첨부 메타데이터(파일명·용량·서류 묶음)를 확인한다.",
+        "summary": "",
         "next_tools": [
           "inspect_attachment"
         ]
       },
       {
         "i": 6,
-        "t_ms": 78,
+        "t_ms": 11823,
         "agent": "draft-reviewer",
         "type": "tool",
         "name": "inspect_attachment",
@@ -147,18 +158,18 @@
       },
       {
         "i": 7,
-        "t_ms": 82,
+        "t_ms": 16140,
         "agent": "draft-reviewer",
         "type": "model",
         "name": "판단",
-        "summary": "초안 원문을 쪽 단위로 읽는다.",
+        "summary": "",
         "next_tools": [
           "read_document"
         ]
       },
       {
         "i": 8,
-        "t_ms": 84,
+        "t_ms": 16143,
         "agent": "draft-reviewer",
         "type": "tool",
         "name": "read_document",
@@ -166,18 +177,18 @@
       },
       {
         "i": 9,
-        "t_ms": 89,
+        "t_ms": 20784,
         "agent": "draft-reviewer",
         "type": "model",
         "name": "판단",
-        "summary": "대조할 요구사항(최신 정정 반영본)을 읽는다.",
+        "summary": "",
         "next_tools": [
           "read_requirements"
         ]
       },
       {
         "i": 10,
-        "t_ms": 92,
+        "t_ms": 20787,
         "agent": "draft-reviewer",
         "type": "tool",
         "name": "read_requirements",
@@ -185,18 +196,18 @@
       },
       {
         "i": 11,
-        "t_ms": 95,
+        "t_ms": 25122,
         "agent": "draft-reviewer",
         "type": "model",
         "name": "판단",
-        "summary": "블라인드 점검용 개인 식별 정보와 일정 선호를 읽는다.",
+        "summary": "",
         "next_tools": [
           "read_profile"
         ]
       },
       {
         "i": 12,
-        "t_ms": 97,
+        "t_ms": 25124,
         "agent": "draft-reviewer",
         "type": "tool",
         "name": "read_profile",
@@ -204,110 +215,73 @@
       },
       {
         "i": 13,
-        "t_ms": 101,
+        "t_ms": 34942,
         "agent": "draft-reviewer",
         "type": "final",
         "name": "최종 응답",
-        "summary": "{\"notice_id\": \"NURI-2026-005\", \"title\": \"제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\", \"filename\": \"[누리챌린지]_물결_개발계획서.pdf\", \"items\": [{\"id\": \"doc:참가 신청서\", \"label\": \"필수 서류 — 참가 신청서(양식 v2)\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 신청서(양식 v2)\", \"evidence\": [{\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 13, \"quote\": \"- 참가 신청서(양식 v1) [필수]\"}]}, {\"id\": \"doc:개발계획서\", \"label\": \"필수 서류 — 개발계획서\", \"status\": \"pass\", \"detail\": \"첨부됨: 개발계획서\", \"evidence\": [{\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 14, \"quote\": \"- 개발계획서 [필수]\"}]}, {\"id\": \"doc:앱 테스트 링크\", \"label\": \"필수 서류 — 앱 테스트 링크(…(+4149자)",
+        "summary": "```json\n{\"notice_id\":\"NURI-2026-005\",\"title\":\"제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\",\"filename\":\"[누리챌린지]_물결_개발계획서.pdf\",\"items\":[{\"id\":\"doc:참가 신청서\",\"label\":\"필수 서류 — 참가 신청서(양식 v2)\",\"status\":\"pass\",\"detail\":\"첨부됨: 참가 신청서(양식 v2)\",\"evidence\":[{\"doc\":\"notices/B_nuri_correction_1.txt\",\"page\":1,\"line\":12,\"quote\":\"변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\"}]},{\"id\":\"doc:개발계획서\",\"label\":\"필수 서류 — 개발계획서\",\"status\":\"pass\",\"detail\":\"첨부됨: 개발계획서\",\"evidence\":[{\"doc\":\"notices/B_nuri_challenge.txt\",\"page\":1,\"line\":14,\"quote\":\"- 개발계획서 [필수]\"}]},{\"id\":\"doc:앱 테스트 링크\",\"label\":\"필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모)…(+2549자)",
         "next_tools": []
       },
       {
         "i": 14,
-        "t_ms": 104,
+        "t_ms": 34945,
         "agent": "orchestrator",
         "type": "subagent_end",
         "name": "draft-reviewer",
-        "summary": "{\"notice_id\": \"NURI-2026-005\", \"title\": \"제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\", \"filename\": \"[누리챌린지]_물결_개발계획서.pdf\", \"items\": [{\"id\": \"doc:참가 신청서\", \"label\": \"필수 서류 — 참가 신청서(양식 v2)\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 신청서(양식 v2)\", \"evidence\": [{\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 13, \"quote\": \"- 참가 신청서(양식 v1) [필수]\"}]}, {\"id\": \"doc:개발계획서\", \"label\": \"필수 서류 — 개발계획…(+4349자)"
+        "summary": "```json\n{\"notice_id\":\"NURI-2026-005\",\"title\":\"제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\",\"filename\":\"[누리챌린지]_물결_개발계획서.pdf\",\"items\":[{\"id\":\"doc:참가 신청서\",\"label\":\"필수 서류 — 참가 신청서(양식 v2)\",\"status\":\"pass\",\"detail\":\"첨부됨: 참가 신청서(양식 v2)\",\"evidence\":[{\"doc\":\"notices/B_nuri_correction_1.txt\",\"page\":1,\"line\":12,\"quote\":\"변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\"}]},{\"id\":\"doc:개발계획서\",\"label\":\"필수 서류 — 개…(+2749자)"
       },
       {
         "i": 15,
-        "t_ms": 108,
+        "t_ms": 37852,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "재점검 판정 주의.",
+        "summary": "",
         "next_tools": [
-          "write_todos"
+          "format_checklist"
         ]
       },
       {
         "i": 16,
-        "t_ms": 110,
+        "t_ms": 37855,
         "agent": "orchestrator",
-        "type": "plan",
-        "name": "write_todos",
-        "summary": "계획 4단계",
-        "todos": [
-          {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
-          },
-          {
-            "content": "체크리스트 저장",
-            "status": "in_progress"
-          },
-          {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "pending"
-          },
-          {
-            "content": "결과 기록",
-            "status": "pending"
-          }
-        ]
+        "type": "tool",
+        "name": "format_checklist",
+        "summary": "{\"title\": \"제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\", \"items\": [{\"evidence\": [{\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 12, \"quote\": \"변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\"}], \"label\": \"필수 서류 — 참가 신청서(양식 v2)\", \"id\": \"doc:참가 신청서\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 …(+2858자)"
       },
       {
         "i": 17,
-        "t_ms": 114,
+        "t_ms": 42638,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "체크리스트 저장",
+        "summary": "",
         "next_tools": [
           "write_deliverable"
         ]
       },
       {
         "i": 18,
-        "t_ms": 117,
+        "t_ms": 42640,
         "agent": "orchestrator",
         "type": "tool",
         "name": "write_deliverable",
-        "summary": "{\"kind\": \"checklist\", \"title\": \"제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\", \"markdown\": \"## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\\n판정: ⚠️ 주의 (통과 11 · 주의 1 · 위험 0)\\n\\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 v2) — 첨부됨: 참가 신청서(양식 v2)\\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 참가 신청서(양…(+2835자)"
+        "summary": "{\"kind\": \"checklist\", \"title\": \"제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\", \"markdown\": \"## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\\n판정: ⚠️ 주의 (통과 12 · 주의 1 · 위험 0)\\n\\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 v2) — 첨부됨: 참가 신청서(양식 v2)\\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리…(+3248자)"
       },
       {
         "i": 19,
-        "t_ms": 121,
+        "t_ms": 44161,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "제출처(채널·주소)를 저장소에서 확인한다.",
-        "next_tools": [
-          "read_requirements"
-        ]
-      },
-      {
-        "i": 20,
-        "t_ms": 128,
-        "agent": "orchestrator",
-        "type": "tool",
-        "name": "read_requirements",
-        "summary": "{\"notice_id\": \"NURI-2026-005\"}"
-      },
-      {
-        "i": 21,
-        "t_ms": 132,
-        "agent": "orchestrator",
-        "type": "model",
-        "name": "판단",
-        "summary": "권고: 제출 가능(주의 1건 확인)",
+        "summary": "",
         "next_tools": [
           "write_todos"
         ]
       },
       {
-        "i": 22,
-        "t_ms": 134,
+        "i": 20,
+        "t_ms": 44164,
         "agent": "orchestrator",
         "type": "plan",
         "name": "write_todos",
@@ -318,135 +292,98 @@
             "status": "completed"
           },
           {
-            "content": "체크리스트 저장",
-            "status": "completed"
+            "status": "completed",
+            "content": "체크리스트 저장"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
+            "content": "승인 카드로 제출 요청",
             "status": "in_progress"
           },
           {
-            "content": "결과 기록",
-            "status": "pending"
+            "status": "pending",
+            "content": "결과 기록"
           }
         ]
       },
       {
-        "i": 23,
-        "t_ms": 137,
+        "i": 21,
+        "t_ms": 48559,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "외부 전송 도구 호출 → 승인 카드 표시. 권고: 제출 가능(주의 1건 확인)",
+        "summary": "",
         "next_tools": [
           "send_submission"
         ]
       },
       {
-        "i": 24,
-        "t_ms": 140,
+        "i": 22,
+        "t_ms": 48561,
         "agent": "orchestrator",
         "type": "approval_request",
         "name": "send_submission",
-        "summary": "승인 카드 표시: submit@nuri-challenge.example — 판정 주의 (위험 0 · 주의 1 · 통과 11). 권고: 제출 가능(주의 1건 확인)"
+        "summary": "승인 카드 표시: submit@nuri-challenge.example — 판정 주의 (위험 0 · 주의 1 · 통과 12). 권고: 제출 가능(주의 1건 확인)"
       },
       {
-        "i": 25,
-        "t_ms": 140,
+        "i": 23,
+        "t_ms": 48561,
         "agent": "orchestrator",
         "type": "approval_decision",
         "name": "reject",
         "summary": "[거절] 사유: 시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음"
       },
       {
-        "i": 26,
-        "t_ms": 146,
+        "i": 24,
+        "t_ms": 52781,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "승인 결과 기록",
-        "next_tools": [
-          "write_todos"
-        ]
-      },
-      {
-        "i": 27,
-        "t_ms": 149,
-        "agent": "orchestrator",
-        "type": "plan",
-        "name": "write_todos",
-        "summary": "계획 4단계",
-        "todos": [
-          {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
-          },
-          {
-            "content": "체크리스트 저장",
-            "status": "completed"
-          },
-          {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "completed"
-          },
-          {
-            "content": "결과 기록",
-            "status": "in_progress"
-          }
-        ]
-      },
-      {
-        "i": 28,
-        "t_ms": 152,
-        "agent": "orchestrator",
-        "type": "model",
-        "name": "판단",
-        "summary": "상태: 거절",
+        "summary": "",
         "next_tools": [
           "write_schedule"
         ]
       },
       {
-        "i": 29,
-        "t_ms": 156,
+        "i": 25,
+        "t_ms": 52784,
         "agent": "orchestrator",
         "type": "tool",
         "name": "write_schedule",
-        "summary": "{\"highlight_changes\": {}, \"status_updates\": {\"NURI-2026-005\": \"제출 거절됨(미전송)\"}}"
+        "summary": "{\"status_updates\": {\"NURI-2026-005\": \"제출 거절됨(미전송)\"}, \"highlight_changes\": {}}"
       },
       {
-        "i": 30,
-        "t_ms": 161,
+        "i": 26,
+        "t_ms": 57022,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "거절 사유 기록",
+        "summary": "",
         "next_tools": [
           "write_log"
         ]
       },
       {
-        "i": 31,
-        "t_ms": 164,
+        "i": 27,
+        "t_ms": 57025,
         "agent": "orchestrator",
         "type": "tool",
         "name": "write_log",
         "summary": "{\"decision\": \"rejected\", \"reason\": \"사용자가 [거절] → send_submission 미실행. 사유: 시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음\", \"evidence\": []}"
       },
       {
-        "i": 32,
-        "t_ms": 167,
+        "i": 28,
+        "t_ms": 61679,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "완료",
+        "summary": "",
         "next_tools": [
           "write_todos"
         ]
       },
       {
-        "i": 33,
-        "t_ms": 170,
+        "i": 29,
+        "t_ms": 61681,
         "agent": "orchestrator",
         "type": "plan",
         "name": "write_todos",
@@ -461,7 +398,7 @@
             "status": "completed"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
+            "content": "승인 카드로 제출 요청",
             "status": "completed"
           },
           {
@@ -471,12 +408,12 @@
         ]
       },
       {
-        "i": 34,
-        "t_ms": 173,
+        "i": 30,
+        "t_ms": 66529,
         "agent": "orchestrator",
         "type": "final",
         "name": "최종 응답",
-        "summary": "사용자가 [거절] → send_submission 미실행. 사유: 시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음",
+        "summary": "제출 승인 요청(누리 챌린지 개발계획서 이메일 발송) 처리가 완료되었습니다.\n\n- **점검 결과**: 통과 12건, 주의 1건(마감 일정 및 일정 충돌), 위험 0건\n- **사용자 조치**: 거절됨 (사유: *시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음*)\n- **일정표 상태**: `제출 거절됨(미전송)`으로 갱신되었습니다.",
         "next_tools": []
       }
     ]
@@ -486,88 +423,81 @@
   ],
   "evidence": [
     {
-      "doc": "notices/B_nuri_challenge.txt",
+      "doc": "notices/B_nuri_correction_1.txt",
       "page": 1,
-      "line": 13,
-      "quote": "- 참가 신청서(양식 v1) [필수]",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+      "line": 12,
+      "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)",
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
     },
     {
       "doc": "notices/B_nuri_challenge.txt",
       "page": 1,
       "line": 14,
       "quote": "- 개발계획서 [필수]",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
     },
     {
       "doc": "notices/B_nuri_challenge.txt",
       "page": 1,
       "line": 15,
       "quote": "- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
     },
     {
       "doc": "notices/B_nuri_correction_1.txt",
       "page": 1,
       "line": 15,
       "quote": "추가 — 시연 영상 링크(3분 이내) [필수]",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
     },
     {
       "doc": "notices/B_nuri_challenge.txt",
       "page": 2,
       "line": 2,
       "quote": "분량: 개발계획서 A4 8쪽 이내",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
-    },
-    {
-      "doc": "notices/B_nuri_challenge.txt",
-      "page": 2,
-      "line": 4,
-      "quote": "파일 용량: 파일당 30MB 이하",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
-    },
-    {
-      "doc": "notices/B_nuri_challenge.txt",
-      "page": 2,
-      "line": 3,
-      "quote": "제출 형식: PDF",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
-    },
-    {
-      "doc": "notices/B_nuri_challenge.txt",
-      "page": 2,
-      "line": 5,
-      "quote": "파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
-    },
-    {
-      "doc": "notices/B_nuri_challenge.txt",
-      "page": 2,
-      "line": 8,
-      "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
     },
     {
       "doc": "notices/B_nuri_correction_1.txt",
       "page": 1,
-      "line": 12,
-      "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+      "line": 18,
+      "quote": "파일 용량: 파일당 30MB 이하 (기존과 동일)",
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
     },
     {
       "doc": "notices/B_nuri_challenge.txt",
-      "page": 2,
-      "line": 7,
+      "page": 3,
+      "line": 2,
+      "quote": "제출 형식: PDF",
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 5,
+      "line": 2,
+      "quote": "파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf",
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 8,
+      "line": 2,
+      "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)",
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 7,
+      "line": 2,
       "quote": "제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
     },
     {
       "doc": "notices/B_nuri_correction_1.txt",
       "page": 1,
       "line": 9,
       "quote": "변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59",
-      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
+      "claim": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf"
     }
   ],
   "tool_calls": [
@@ -581,20 +511,20 @@
             "status": "in_progress"
           },
           {
-            "content": "체크리스트 저장",
-            "status": "pending"
+            "status": "pending",
+            "content": "체크리스트 저장"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "pending"
+            "status": "pending",
+            "content": "승인 카드로 제출 요청"
           },
           {
-            "content": "결과 기록",
-            "status": "pending"
+            "status": "pending",
+            "content": "결과 기록"
           }
         ]
       },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'in_progress'}, {'content': '체크리스트 저장', 'status': 'pending'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'pending'}, {'content': '결과 기록', 'status': 'pending'}]",
+      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'in_progress'}, {'content': '체크리스트 저장', 'status': 'pending'}, {'content': '승인 카드로 제출 요청', 'status': 'pending'}, {'content': '결과 기록', 'status': 'pending'}]",
       "ms": 0
     },
     {
@@ -604,7 +534,7 @@
         "path": "drafts/B_plan_final.txt"
       },
       "result_preview": "{\"contest_id\": \"NURI-2026-005\", \"doc_type\": \"개발계획서\", \"original_filename\": \"[누리챌린지]_물결_개발계획서.pdf\", \"size_bytes\": 12582912, \"format\": \"PDF\", \"bundle\": [\"참가 신청서(양식 v2)\", \"개발계획서\", \"앱 테스트 링크(설치 파일 또는 웹 데모)\", \"시연 영상 링크(3분 이내)\"], \"path\": \"drafts/B_plan_final.txt\", \"n_pages\": 7, \"size_mb\": 12.0}",
-      "ms": 1
+      "ms": 0
     },
     {
       "agent": "draft-reviewer",
@@ -613,7 +543,7 @@
         "path": "drafts/B_plan_final.txt"
       },
       "result_preview": "{\"path\": \"drafts/B_plan_final.txt\", \"hash\": \"c463cc6dbc7c61e4\", \"n_pages\": 7, \"pages\": [{\"page\": 1, \"text\": \"제5회 누리 앱 개발 챌린지 — 개발계획서\\n팀명: 물결 | 작품명: 줄서기 없는 동네 병원 예약\\n※ 해커톤 시연용 가상 초안입니다.\\n\"}, {\"page\": 2, \"text\": \"1. 개발 배경\\n동네 의원 대기 시간이 길고 전화 예약이 어려운 고령층의 불편.\\n\"}, {\"page\": 3, \"text\": \"2. 핵심 기능\\n음성 안내 예약, 대기 순번 알림, 보호자 대리 예약.\\n\"}, {\"page\": 4, \"text\": \"3. 기술 구조\\nReact Native 클라이언트, 가상 예약 API, 푸시 알림.\\n\"}, {\"page\": 5, \"text\": \"4. 개발 일정\\n12월 프로토타입, 1월 사용자 테스트(가상 5명), 2월 개선.\\n\"}, {\"page\": 6, \"text\": \"5. 테스트 링크 및 시연\\n앱 테스트: https://demo.example.app/mulgyeol\\n시연 영상(2분 40초): https://video.example.app/mulgyeol-demo\\n\"}, {\"page\": 7, \"text\": \"6. 기대 효과\\n예약 전화 대기 시간 감소(가상 추정).\"}]}",
-      "ms": 1
+      "ms": 0
     },
     {
       "agent": "draft-reviewer",
@@ -621,144 +551,308 @@
       "args": {
         "notice_id": "NURI-2026-005"
       },
-      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}], \"requirements\": {\"notice_id\": \"NURI-2026-005\", \"title\": \"제5회 누리 앱 개발 챌린지 참가자 모집 공고\", \"fields\": {\"deadline\": {\"value\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nu…(+2380자)",
-      "ms": 0
+      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}], \"requirements\": {\"notice_id\": \"NURI-2026-005\", \"title\": \"제5회 누리 앱 개발 챌린지 — 공고 정정 안내 (정정 1차)\", \"fields\": {\"deadline\": {\"value\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"quote\": \"변…(+2447자)",
+      "ms": 1
     },
     {
       "agent": "draft-reviewer",
       "name": "read_profile",
       "args": {},
       "result_preview": "{\"profile\": {\"user_id\": \"demo-user-01\", \"name\": \"김하람\", \"persona\": \"물리학과 졸업 후 1인 앱 개발자로 일하며, 공모전·해커톤 3건을 동시에 준비하는 참가자\", \"school\": \"가온대학교 물리학과\", \"school_aliases\": [\"가온대학교\", \"가온대\"], \"affiliation\": \"하람랩\", \"team_name\": \"물결\", \"email\": \"haram@example.com\", \"goals\": [\"2027년 1분기까지 공모전 2건 이상 서류 통과\", \"마감 직전 밤샘 없이 3일 전에 제출 서류 완성\", \"블라인드 규정 위반으로 감점받는 일을 0건으로 만들기\"], \"preferences\": {\"buffer_days\": 3, \"notify_policy\": \"실제로 바뀐 것이 있을 때만 알림, 중복·변경 없음은 조용히 기록만\", \"blind_strict\": true, \"reply_tone\": \"정중하고 짧게(5문장 이내), 근거 문장 인용\", \"preferred_format\": \"PDF\", \"work_hours\": \"평일 22:00~02:00, 주말 오후\", \"external_actions\": \"제출·메일 발송은 반드시 내가 승인한 뒤에만\"}, \"note\": \"가상의 예제 사용자입니다. 실제 인물과 무관합니다.\"}, \"calendar\": {\"owner\": \"demo-user-01\", \"timezone\": \"Asia/Seoul\", \"events\": [{\"title\": \"본업 앱 릴리스 주간(가상)\", \"start\": \"2026-12-23\", \"end\"…(+163자)",
-      "ms": 1
+      "ms": 0
     },
     {
       "agent": "orchestrator",
       "name": "task",
       "args": {
-        "subagent_type": "draft-reviewer",
-        "description": "제출 직전 재점검: 초안을 원문 그대로 읽고 요구사항과 대조해 통과/주의/위험 체크리스트를 만들어라.\n```json\n{\"draft_path\": \"drafts/B_plan_final.txt\", \"notice_id\": \"NURI-2026-005\"}\n```"
+        "description": "제출 직전 재점검: 초안을 원문 그대로 읽고 요구사항과 대조해 통과/주의/위험 체크리스트를 만들어라.\n```json\n{\"draft_path\": \"drafts/B_plan_final.txt\", \"notice_id\": \"NURI-2026-005\", \"now\": \"2026-12-20T22:10:00+09:00\"}\n```",
+        "subagent_type": "draft-reviewer"
       },
-      "result_preview": "{\"notice_id\": \"NURI-2026-005\", \"title\": \"제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\", \"filename\": \"[누리챌린지]_물결_개발계획서.pdf\", \"items\": [{\"id\": \"doc:참가 신청서\", \"label\": \"필수 서류 — 참가 신청서(양식 v2)\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 신청서(양식 v2)\", \"evidence\": [{\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 13, \"quote\": \"- 참가 신청서(양식 v1) [필수]\"}]}, {\"id\": \"doc:개발계획서\", \"label\": \"필수 서류 — 개발계획서\", \"status\": \"pass\", \"detail\": \"첨부됨: 개발계획서\", \"evidence\": [{\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 14, \"quote\": \"- 개발계획서 [필수]\"}]}, {\"id\": \"doc:앱 테스트 링크\", \"label\": \"필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모)\", \"status\": \"pass\", \"detail\": \"첨부됨: 앱 테스트 링크(설치 파일 또는 웹 데모)\", \"evidence\": [{\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 15, \"quote\": \"- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]\"}]}, {…(+3949자)",
-      "ms": 35
+      "result_preview": "```json\n{\"notice_id\":\"NURI-2026-005\",\"title\":\"제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\",\"filename\":\"[누리챌린지]_물결_개발계획서.pdf\",\"items\":[{\"id\":\"doc:참가 신청서\",\"label\":\"필수 서류 — 참가 신청서(양식 v2)\",\"status\":\"pass\",\"detail\":\"첨부됨: 참가 신청서(양식 v2)\",\"evidence\":[{\"doc\":\"notices/B_nuri_correction_1.txt\",\"page\":1,\"line\":12,\"quote\":\"변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\"}]},{\"id\":\"doc:개발계획서\",\"label\":\"필수 서류 — 개발계획서\",\"status\":\"pass\",\"detail\":\"첨부됨: 개발계획서\",\"evidence\":[{\"doc\":\"notices/B_nuri_challenge.txt\",\"page\":1,\"line\":14,\"quote\":\"- 개발계획서 [필수]\"}]},{\"id\":\"doc:앱 테스트 링크\",\"label\":\"필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모)\",\"status\":\"pass\",\"detail\":\"첨부됨: 앱 테스트 링크(설치 파일 또는 웹 데모)\",\"evidence\":[{\"doc\":\"notices/B_nuri_challenge.txt\",\"page\":1,\"line\":15,\"quote\":\"- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]\"}]},{\"id\":\"doc:시연 영상 링크\",\"label\":…(+2349자)",
+      "ms": 28148
     },
     {
       "agent": "orchestrator",
-      "name": "write_todos",
+      "name": "format_checklist",
       "args": {
-        "todos": [
+        "title": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf",
+        "items": [
           {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
+            "evidence": [
+              {
+                "doc": "notices/B_nuri_correction_1.txt",
+                "page": 1,
+                "line": 12,
+                "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)"
+              }
+            ],
+            "label": "필수 서류 — 참가 신청서(양식 v2)",
+            "id": "doc:참가 신청서",
+            "status": "pass",
+            "detail": "첨부됨: 참가 신청서(양식 v2)"
           },
           {
-            "content": "체크리스트 저장",
-            "status": "in_progress"
+            "evidence": [
+              {
+                "page": 1,
+                "quote": "- 개발계획서 [필수]",
+                "doc": "notices/B_nuri_challenge.txt",
+                "line": 14
+              }
+            ],
+            "label": "필수 서류 — 개발계획서",
+            "detail": "첨부됨: 개발계획서",
+            "status": "pass",
+            "id": "doc:개발계획서"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "pending"
+            "status": "pass",
+            "id": "doc:앱 테스트 링크",
+            "evidence": [
+              {
+                "doc": "notices/B_nuri_challenge.txt",
+                "quote": "- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]",
+                "page": 1,
+                "line": 15
+              }
+            ],
+            "label": "필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모)",
+            "detail": "첨부됨: 앱 테스트 링크(설치 파일 또는 웹 데모)"
           },
           {
-            "content": "결과 기록",
-            "status": "pending"
+            "id": "doc:시연 영상 링크",
+            "evidence": [
+              {
+                "doc": "notices/B_nuri_correction_1.txt",
+                "quote": "추가 — 시연 영상 링크(3분 이내) [필수]",
+                "page": 1,
+                "line": 15
+              }
+            ],
+            "detail": "첨부됨: 시연 영상 링크(3분 이내)",
+            "status": "pass",
+            "label": "필수 서류 — 시연 영상 링크(3분 이내)"
+          },
+          {
+            "id": "page_limit",
+            "detail": "현재 7쪽",
+            "evidence": [
+              {
+                "quote": "분량: 개발계획서 A4 8쪽 이내",
+                "doc": "notices/B_nuri_challenge.txt",
+                "line": 2,
+                "page": 2
+              }
+            ],
+            "label": "분량 — 개발계획서 A4 8쪽 이내",
+            "status": "pass"
+          },
+          {
+            "evidence": [
+              {
+                "quote": "파일 용량: 파일당 30MB 이하 (기존과 동일)",
+                "page": 1,
+                "doc": "notices/B_nuri_correction_1.txt",
+                "line": 18
+              }
+            ],
+            "status": "pass",
+            "detail": "현재 12.0MB",
+            "id": "size",
+            "label": "파일 용량 — 30MB 이하 지원"
+          },
+          {
+            "detail": "요구 형식(PDF)과 일치함",
+            "id": "format",
+            "label": "제출 형식 — PDF",
+            "evidence": [
+              {
+                "quote": "제출 형식: PDF",
+                "line": 2,
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 3
+              }
+            ],
+            "status": "pass"
+          },
+          {
+            "id": "filename",
+            "label": "파일명 규칙 — [누리챌린지]_팀명_개발계획서.pdf",
+            "evidence": [
+              {
+                "quote": "파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf",
+                "page": 5,
+                "doc": "notices/B_nuri_challenge.txt",
+                "line": 2
+              }
+            ],
+            "status": "pass",
+            "detail": "파일명 규칙([누리챌린지]_물결_개발계획서.pdf)과 일치함"
+          },
+          {
+            "status": "pass",
+            "id": "blind:body",
+            "evidence": [
+              {
+                "doc": "notices/B_nuri_challenge.txt",
+                "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)",
+                "page": 8,
+                "line": 2
+              }
+            ],
+            "label": "블라인드 — 본문 내 성명·소속·학교 노출 금지",
+            "detail": "발견되지 않음"
+          },
+          {
+            "status": "pass",
+            "detail": "발견되지 않음",
+            "evidence": [
+              {
+                "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)",
+                "page": 8,
+                "line": 2,
+                "doc": "notices/B_nuri_challenge.txt"
+              }
+            ],
+            "id": "privacy:body",
+            "label": "개인정보 — 본문 내 연락처 기재 금지"
+          },
+          {
+            "evidence": [
+              {
+                "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)",
+                "page": 1,
+                "doc": "notices/B_nuri_correction_1.txt",
+                "line": 12
+              }
+            ],
+            "detail": "첨부된 참가 신청서 양식 버전(v2)이 요구사항과 일치함",
+            "label": "양식 버전 — v2",
+            "id": "form_version",
+            "status": "pass"
+          },
+          {
+            "evidence": [
+              {
+                "line": 2,
+                "page": 7,
+                "quote": "제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」",
+                "doc": "notices/B_nuri_challenge.txt"
+              }
+            ],
+            "status": "pass",
+            "detail": "이메일: submit@nuri-challenge.example",
+            "label": "제출처 — 이메일 접수",
+            "id": "destination"
+          },
+          {
+            "label": "마감 여유 — 2027-01-04T23:59:00+09:00",
+            "evidence": [
+              {
+                "doc": "notices/B_nuri_correction_1.txt",
+                "quote": "변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59",
+                "page": 1,
+                "line": 9
+              }
+            ],
+            "status": "warn",
+            "detail": "마감 2027-01-04 23:59 · D-15 · 내 목표일 2027-01-01 (마감 3일 전) · 일정 충돌: 가족 여행(가상) 2026-12-31~2027-01-02",
+            "id": "deadline"
           }
         ]
       },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'in_progress'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'pending'}, {'content': '결과 기록', 'status': 'pending'}]",
+      "result_preview": "{\"ok\": true, \"markdown\": \"## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\\n판정: ⚠️ 주의 (통과 12 · 주의 1 · 위험 0)\\n\\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 v2) — 첨부됨: 참가 신청서(양식 v2)\\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\\n- [x] ✅ **통과** 필수 서류 — 개발계획서 — 첨부됨: 개발계획서\\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 개발계획서 [필수]」\\n- [x] ✅ **통과** 필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모) — 첨부됨: 앱 테스트 링크(설치 파일 또는 웹 데모)\\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]」\\n- [x] ✅ **통과** 필수 서류 — 시연 영상 링크(3분 이내) — 첨부됨: 시연 영상 링크(3분 이내)\\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「추가 — 시연 영상 링크(3분 이내) [필수]」\\n- [x] ✅ **통과** 분량 — 개발계획서 A4 8쪽 이내 — 현재 7쪽\\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「분량: 개발계획서 A4 8쪽 이내」\\n- [x] ✅ **통과** 파일 용량 — 30MB 이하 지…(+1271자)",
       "ms": 0
     },
     {
       "agent": "orchestrator",
       "name": "write_deliverable",
       "args": {
+        "markdown": "## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\n판정: ⚠️ 주의 (통과 12 · 주의 1 · 위험 0)\n\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 v2) — 첨부됨: 참가 신청서(양식 v2)\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- [x] ✅ **통과** 필수 서류 — 개발계획서 — 첨부됨: 개발계획서\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 개발계획서 [필수]」\n- [x] ✅ **통과** 필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모) — 첨부됨: 앱 테스트 링크(설치 파일 또는 웹 데모)\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]」\n- [x] ✅ **통과** 필수 서류 — 시연 영상 링크(3분 이내) — 첨부됨: 시연 영상 링크(3분 이내)\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「추가 — 시연 영상 링크(3분 이내) [필수]」\n- [x] ✅ **통과** 분량 — 개발계획서 A4 8쪽 이내 — 현재 7쪽\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「분량: 개발계획서 A4 8쪽 이내」\n- [x] ✅ **통과** 파일 용량 — 30MB 이하 지원 — 현재 12.0MB\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「파일 용량: 파일당 30MB 이하 (기존과 동일)」\n- [x] ✅ **통과** 제출 형식 — PDF — 요구 형식(PDF)과 일치함\n  - 근거: notices/B_nuri_challenge.txt 3쪽 「제출 형식: PDF」\n- [x] ✅ **통과** 파일명 규칙 — [누리챌린지]_팀명_개발계획서.pdf — 파일명 규칙([누리챌린지]_물결_개발계획서.pdf)과 일치함\n  - 근거: notices/B_nuri_challenge.txt 5쪽 「파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf」\n- [x] ✅ **통과** 블라인드 — 본문 내 성명·소속·학교 노출 금지 — 발견되지 않음\n  - 근거: notices/B_nuri_challenge.txt 8쪽 「개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)」\n- [x] ✅ **통과** 개인정보 — 본문 내 연락처 기재 금지 — 발견되지 않음\n  - 근거: notices/B_nuri_challenge.txt 8쪽 「개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)」\n- [x] ✅ **통과** 양식 버전 — v2 — 첨부된 참가 신청서 양식 버전(v2)이 요구사항과 일치함\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- [x] ✅ **통과** 제출처 — 이메일 접수 — 이메일: submit@nuri-challenge.example\n  - 근거: notices/B_nuri_challenge.txt 7쪽 「제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」」\n- [ ] ⚠️ **주의** 마감 여유 — 2027-01-04T23:59:00+09:00 — 마감 2027-01-04 23:59 · D-15 · 내 목표일 2027-01-01 (마감 3일 전) · 일정 충돌: 가족 여행(가상) 2026-12-31~2027-01-02\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」",
         "kind": "checklist",
-        "title": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf",
-        "markdown": "## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\n판정: ⚠️ 주의 (통과 11 · 주의 1 · 위험 0)\n\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 v2) — 첨부됨: 참가 신청서(양식 v2)\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 참가 신청서(양식 v1) [필수]」\n- [x] ✅ **통과** 필수 서류 — 개발계획서 — 첨부됨: 개발계획서\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 개발계획서 [필수]」\n- [x] ✅ **통과** 필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모) — 첨부됨: 앱 테스트 링크(설치 파일 또는 웹 데모)\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]」\n- [x] ✅ **통과** 필수 서류 — 시연 영상 링크(3분 이내) — 첨부됨: 시연 영상 링크(3분 이내)\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「추가 — 시연 영상 링크(3분 이내) [필수]」\n- [x] ✅ **통과** 분량 — 개발계획서 8쪽 이내 — 현재 7쪽\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「분량: 개발계획서 A4 8쪽 이내」\n- [x] ✅ **통과** 파일 용량 — 30MB 이하 — 현재 12.0MB\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「파일 용량: 파일당 30MB 이하」\n- [x] ✅ **통과** 제출 형식 — PDF — 현재 PDF ([누리챌린지]_물결_개발계획서.pdf)\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「제출 형식: PDF」\n- [x] ✅ **통과** 파일명 규칙 — [누리챌린지]_팀명_개발계획서.pdf — 현재 「[누리챌린지]_물결_개발계획서.pdf」\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf」\n- [x] ✅ **통과** 개인정보 — 본문에 연락처 기재 금지 — 발견되지 않음\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)」\n- [x] ✅ **통과** 양식 버전 — v2 — 첨부 신청서 양식: v2\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- [x] ✅ **통과** 제출처 확인 — 이메일: submit@nuri-challenge.example\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」」\n- [ ] ⚠️ **주의** 마감 여유 — 마감 2027-01-04 23:59 · D-15 · 내 목표일 2027-01-01(마감 3일 전) · 일정 충돌: 가족 여행(가상) 2026-12-31~2027-01-02\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」",
+        "title": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf",
         "evidence": [
           {
-            "doc": "notices/B_nuri_challenge.txt",
+            "line": 12,
+            "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)",
             "page": 1,
-            "line": 13,
-            "quote": "- 참가 신청서(양식 v1) [필수]"
+            "doc": "notices/B_nuri_correction_1.txt"
           },
           {
-            "doc": "notices/B_nuri_challenge.txt",
-            "page": 1,
             "line": 14,
+            "page": 1,
+            "doc": "notices/B_nuri_challenge.txt",
             "quote": "- 개발계획서 [필수]"
           },
           {
             "doc": "notices/B_nuri_challenge.txt",
-            "page": 1,
             "line": 15,
+            "page": 1,
             "quote": "- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]"
           },
           {
-            "doc": "notices/B_nuri_correction_1.txt",
             "page": 1,
-            "line": 15,
-            "quote": "추가 — 시연 영상 링크(3분 이내) [필수]"
+            "doc": "notices/B_nuri_correction_1.txt",
+            "quote": "추가 — 시연 영상 링크(3분 이내) [필수]",
+            "line": 15
           },
           {
+            "quote": "분량: 개발계획서 A4 8쪽 이내",
             "doc": "notices/B_nuri_challenge.txt",
-            "page": 2,
             "line": 2,
-            "quote": "분량: 개발계획서 A4 8쪽 이내"
+            "page": 2
           },
           {
-            "doc": "notices/B_nuri_challenge.txt",
-            "page": 2,
-            "line": 4,
-            "quote": "파일 용량: 파일당 30MB 이하"
+            "doc": "notices/B_nuri_correction_1.txt",
+            "line": 18,
+            "page": 1,
+            "quote": "파일 용량: 파일당 30MB 이하 (기존과 동일)"
           },
           {
+            "page": 3,
+            "line": 2,
             "doc": "notices/B_nuri_challenge.txt",
-            "page": 2,
-            "line": 3,
             "quote": "제출 형식: PDF"
           },
           {
+            "quote": "파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf",
+            "line": 2,
             "doc": "notices/B_nuri_challenge.txt",
-            "page": 2,
-            "line": 5,
-            "quote": "파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf"
+            "page": 5
           },
           {
+            "page": 8,
             "doc": "notices/B_nuri_challenge.txt",
-            "page": 2,
-            "line": 8,
-            "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)"
+            "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)",
+            "line": 2
           },
           {
-            "doc": "notices/B_nuri_correction_1.txt",
+            "page": 8,
+            "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)",
+            "doc": "notices/B_nuri_challenge.txt",
+            "line": 2
+          },
+          {
             "page": 1,
             "line": 12,
-            "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)"
+            "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)",
+            "doc": "notices/B_nuri_correction_1.txt"
           },
           {
-            "doc": "notices/B_nuri_challenge.txt",
-            "page": 2,
-            "line": 7,
-            "quote": "제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」"
+            "page": 7,
+            "quote": "제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」",
+            "line": 2,
+            "doc": "notices/B_nuri_challenge.txt"
           },
           {
-            "doc": "notices/B_nuri_correction_1.txt",
             "page": 1,
+            "doc": "notices/B_nuri_correction_1.txt",
             "line": 9,
             "quote": "변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59"
           }
         ]
       },
       "result_preview": "{\"ok\": true, \"kind\": \"checklist\"}",
-      "ms": 1
-    },
-    {
-      "agent": "orchestrator",
-      "name": "read_requirements",
-      "args": {
-        "notice_id": "NURI-2026-005"
-      },
-      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}], \"requirements\": {\"notice_id\": \"NURI-2026-005\", \"title\": \"제5회 누리 앱 개발 챌린지 참가자 모집 공고\", \"fields\": {\"deadline\": {\"value\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nu…(+2380자)",
       "ms": 0
     },
     {
@@ -771,56 +865,30 @@
             "status": "completed"
           },
           {
-            "content": "체크리스트 저장",
-            "status": "completed"
+            "status": "completed",
+            "content": "체크리스트 저장"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
+            "content": "승인 카드로 제출 요청",
             "status": "in_progress"
           },
           {
-            "content": "결과 기록",
-            "status": "pending"
+            "status": "pending",
+            "content": "결과 기록"
           }
         ]
       },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'completed'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'in_progress'}, {'content': '결과 기록', 'status': 'pending'}]",
-      "ms": 0
-    },
-    {
-      "agent": "orchestrator",
-      "name": "write_todos",
-      "args": {
-        "todos": [
-          {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
-          },
-          {
-            "content": "체크리스트 저장",
-            "status": "completed"
-          },
-          {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "completed"
-          },
-          {
-            "content": "결과 기록",
-            "status": "in_progress"
-          }
-        ]
-      },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'completed'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'completed'}, {'content': '결과 기록', 'status': 'in_progress'}]",
+      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'completed'}, {'content': '승인 카드로 제출 요청', 'status': 'in_progress'}, {'content': '결과 기록', 'status': 'pending'}]",
       "ms": 0
     },
     {
       "agent": "orchestrator",
       "name": "write_schedule",
       "args": {
-        "highlight_changes": {},
         "status_updates": {
           "NURI-2026-005": "제출 거절됨(미전송)"
-        }
+        },
+        "highlight_changes": {}
       },
       "result_preview": "{\"ok\": true, \"rows\": 3}",
       "ms": 2
@@ -829,8 +897,8 @@
       "agent": "orchestrator",
       "name": "write_log",
       "args": {
-        "decision": "rejected",
         "reason": "사용자가 [거절] → send_submission 미실행. 사유: 시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음",
+        "decision": "rejected",
         "evidence": []
       },
       "result_preview": "{\"ok\": true}",
@@ -850,7 +918,7 @@
             "status": "completed"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
+            "content": "승인 카드로 제출 요청",
             "status": "completed"
           },
           {
@@ -859,7 +927,7 @@
           }
         ]
       },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'completed'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'completed'}, {'content': '결과 기록', 'status': 'completed'}]",
+      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'completed'}, {'content': '승인 카드로 제출 요청', 'status': 'completed'}, {'content': '결과 기록', 'status': 'completed'}]",
       "ms": 0
     }
   ],
@@ -874,12 +942,12 @@
   ],
   "outputs": {
     "checklist": {
-      "title": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf",
-      "markdown": "## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\n판정: ⚠️ 주의 (통과 11 · 주의 1 · 위험 0)\n\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 v2) — 첨부됨: 참가 신청서(양식 v2)\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 참가 신청서(양식 v1) [필수]」\n- [x] ✅ **통과** 필수 서류 — 개발계획서 — 첨부됨: 개발계획서\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 개발계획서 [필수]」\n- [x] ✅ **통과** 필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모) — 첨부됨: 앱 테스트 링크(설치 파일 또는 웹 데모)\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]」\n- [x] ✅ **통과** 필수 서류 — 시연 영상 링크(3분 이내) — 첨부됨: 시연 영상 링크(3분 이내)\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「추가 — 시연 영상 링크(3분 이내) [필수]」\n- [x] ✅ **통과** 분량 — 개발계획서 8쪽 이내 — 현재 7쪽\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「분량: 개발계획서 A4 8쪽 이내」\n- [x] ✅ **통과** 파일 용량 — 30MB 이하 — 현재 12.0MB\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「파일 용량: 파일당 30MB 이하」\n- [x] ✅ **통과** 제출 형식 — PDF — 현재 PDF ([누리챌린지]_물결_개발계획서.pdf)\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「제출 형식: PDF」\n- [x] ✅ **통과** 파일명 규칙 — [누리챌린지]_팀명_개발계획서.pdf — 현재 「[누리챌린지]_물결_개발계획서.pdf」\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf」\n- [x] ✅ **통과** 개인정보 — 본문에 연락처 기재 금지 — 발견되지 않음\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)」\n- [x] ✅ **통과** 양식 버전 — v2 — 첨부 신청서 양식: v2\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- [x] ✅ **통과** 제출처 확인 — 이메일: submit@nuri-challenge.example\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」」\n- [ ] ⚠️ **주의** 마감 여유 — 마감 2027-01-04 23:59 · D-15 · 내 목표일 2027-01-01(마감 3일 전) · 일정 충돌: 가족 여행(가상) 2026-12-31~2027-01-02\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」"
+      "title": "제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf",
+      "markdown": "## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 / [누리챌린지]_물결_개발계획서.pdf\n판정: ⚠️ 주의 (통과 12 · 주의 1 · 위험 0)\n\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 v2) — 첨부됨: 참가 신청서(양식 v2)\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- [x] ✅ **통과** 필수 서류 — 개발계획서 — 첨부됨: 개발계획서\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 개발계획서 [필수]」\n- [x] ✅ **통과** 필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모) — 첨부됨: 앱 테스트 링크(설치 파일 또는 웹 데모)\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]」\n- [x] ✅ **통과** 필수 서류 — 시연 영상 링크(3분 이내) — 첨부됨: 시연 영상 링크(3분 이내)\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「추가 — 시연 영상 링크(3분 이내) [필수]」\n- [x] ✅ **통과** 분량 — 개발계획서 A4 8쪽 이내 — 현재 7쪽\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「분량: 개발계획서 A4 8쪽 이내」\n- [x] ✅ **통과** 파일 용량 — 30MB 이하 지원 — 현재 12.0MB\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「파일 용량: 파일당 30MB 이하 (기존과 동일)」\n- [x] ✅ **통과** 제출 형식 — PDF — 요구 형식(PDF)과 일치함\n  - 근거: notices/B_nuri_challenge.txt 3쪽 「제출 형식: PDF」\n- [x] ✅ **통과** 파일명 규칙 — [누리챌린지]_팀명_개발계획서.pdf — 파일명 규칙([누리챌린지]_물결_개발계획서.pdf)과 일치함\n  - 근거: notices/B_nuri_challenge.txt 5쪽 「파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf」\n- [x] ✅ **통과** 블라인드 — 본문 내 성명·소속·학교 노출 금지 — 발견되지 않음\n  - 근거: notices/B_nuri_challenge.txt 8쪽 「개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)」\n- [x] ✅ **통과** 개인정보 — 본문 내 연락처 기재 금지 — 발견되지 않음\n  - 근거: notices/B_nuri_challenge.txt 8쪽 「개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)」\n- [x] ✅ **통과** 양식 버전 — v2 — 첨부된 참가 신청서 양식 버전(v2)이 요구사항과 일치함\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- [x] ✅ **통과** 제출처 — 이메일 접수 — 이메일: submit@nuri-challenge.example\n  - 근거: notices/B_nuri_challenge.txt 7쪽 「제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」」\n- [ ] ⚠️ **주의** 마감 여유 — 2027-01-04T23:59:00+09:00 — 마감 2027-01-04 23:59 · D-15 · 내 목표일 2027-01-01 (마감 3일 전) · 일정 충돌: 가족 여행(가상) 2026-12-31~2027-01-02\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」"
     },
     "schedule": {
       "title": "마감·제출 일정표",
-      "markdown": "## 마감·제출 일정표\n\n| 공모전 | 마감 | 내 목표일 | D-day | 상태 | 이번 변경 |\n|---|---|---|---|---|---|\n| 제5회 누리 앱 개발 챌린지 | 2027-01-04 23:59 | 2027-01-01 ⚠️ 가족 여행(가상) | D-15 | 제출 거절됨(미전송) | — |\n| 2026 그린데이터 아이디어 공모전 | 2027-01-15 18:00 | 2027-01-12 ⚠️ 학회 포스터 발표 — 대전(가상) | D-26 | 초안 점검: 위험 6 · 주의 1 | — |\n| 제3회 별빛 과학 영상 공모전 | 2027-01-22 17:00 | 2027-01-19 | D-33 | 준비 중 | — |",
+      "markdown": "## 마감·제출 일정표\n\n| 공모전 | 마감 | 내 목표일 | D-day | 상태 | 이번 변경 |\n|---|---|---|---|---|---|\n| 제5회 누리 앱 개발 챌린지 | 2027-01-04 23:59 | 2027-01-01 ⚠️ 가족 여행(가상) | D-15 | 정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가 | — |\n| 2026 그린데이터 아이디어 공모전 | 2027-01-15 18:00 | 2027-01-12 ⚠️ 학회 포스터 발표 — 대전(가상) | D-26 | 초안 점검: 위험 6 · 주의 1 | — |\n| 제3회 별빛 과학 영상 공모전 | 2027-01-22 17:00 | 2027-01-19 | D-33 | 준비 중 | — |",
       "rows": [
         {
           "notice_id": "NURI-2026-005",
@@ -890,7 +958,7 @@
           "conflicts": [
             "가족 여행(가상)"
           ],
-          "status": "제출 거절됨(미전송)",
+          "status": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
           "changes": []
         },
         {
@@ -923,13 +991,13 @@
     "args": {
       "notice_id": "NURI-2026-005",
       "channel": "email",
-      "destination": "submit@nuri-challenge.example",
       "files": [
         "[누리챌린지]_물결_개발계획서.pdf"
       ],
-      "summary": "판정 주의 (위험 0 · 주의 1 · 통과 11). 권고: 제출 가능(주의 1건 확인)"
+      "destination": "submit@nuri-challenge.example",
+      "summary": "판정 주의 (위험 0 · 주의 1 · 통과 12). 권고: 제출 가능(주의 1건 확인)"
     },
-    "description": "Tool execution requires approval\n\nTool: send_submission\nArgs: {'notice_id': 'NURI-2026-005', 'channel': 'email', 'destination': 'submit@nuri-challenge.example', 'files': ['[누리챌린지]_물결_개발계획서.pdf'], 'summary': '판정 주의 (위험 0 · 주의 1 · 통과 11). 권고: 제출 가능(주의 1건 확인)'}",
+    "description": "Tool execution requires approval\n\nTool: send_submission\nArgs: {'notice_id': 'NURI-2026-005', 'channel': 'email', 'files': ['[누리챌린지]_물결_개발계획서.pdf'], 'destination': 'submit@nuri-challenge.example', 'summary': '판정 주의 (위험 0 · 주의 1 · 통과 12). 권고: 제출 가능(주의 1건 확인)'}",
     "allowed": [
       "approve",
       "reject",
@@ -944,11 +1012,11 @@
   "final": {
     "decision": "rejected",
     "reason": "사용자가 [거절] → send_submission 미실행. 사유: 시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음",
-    "message": "사용자가 [거절] → send_submission 미실행. 사유: 시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음"
+    "message": "제출 승인 요청(누리 챌린지 개발계획서 이메일 발송) 처리가 완료되었습니다.\n\n- **점검 결과**: 통과 12건, 주의 1건(마감 일정 및 일정 충돌), 위험 0건\n- **사용자 조치**: 거절됨 (사유: *시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음*)\n- **일정표 상태**: `제출 거절됨(미전송)`으로 갱신되었습니다."
   },
   "state_before": {
     "status": {
-      "NURI-2026-005": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+      "NURI-2026-005": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
       "SB-2026-012": "준비 중",
       "HB-2026-031": "초안 점검: 위험 6 · 주의 1"
     },
@@ -963,7 +1031,7 @@
         "conflicts": [
           "가족 여행(가상)"
         ],
-        "status": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+        "status": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
         "changes": []
       },
       {

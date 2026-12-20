@@ -43,7 +43,7 @@ const PROBLEM = card(`<h2 style="margin-bottom:10px">사용자 — 물리학과 
 const OUTRO = card(`<div style="font-size:90px">📁</div><h1 style="font-size:80px">서류지기</h1>
   <div class="big">✅ 바뀐 것만 반영 &nbsp; 🔎 근거(문서·쪽·인용) &nbsp; 🛂 승인 전 전송 금지 &nbsp; 🧾 전 과정 기록</div>
   <p class="muted" style="margin-top:40px;font-size:30px">github.com/138707805/contest-doc-agent · contest-doc-agent.pages.dev<br>
-  기록 실행 모드: Deep Agents 그래프 + 규칙 엔진 정책(모델 호출 없음) · OpenAI 호환 LLM 경로는 구현만 함(미검증)</p>
+  기록 실행 모드: Deep Agents + 실제 LLM 판단(도구 호출·토큰 기록 · llm_called: true)</p>
   <span class="tag" style="background:#15803d;margin-top:20px">팀 이범용 (1인)</span>`);
 
 (async () => {
@@ -81,7 +81,7 @@ const OUTRO = card(`<div style="font-size:90px">📁</div><h1 style="font-size:8
     dashboard: async () => { await go("#/dashboard"); await sleep(2500); await scrollTo(".sched", "center"); await sleep(1200); await click(".timeline-picker button:nth-of-type(1)"); await sleep(1500); await click(".timeline-picker button:nth-of-type(2)"); },
     c1_play: async () => { await go("#/inbox/c1"); await sleep(600); await click('[data-testid="play"]'); },
     c1_out: async () => { await scrollTo(".verdict", "start"); await sleep(2600); await scrollTo(".evlist", "center"); await click(".evq"); await sleep(3000); await click(".docview .btn"); },
-    c2_play: async () => { await go("#/inbox/c2"); await sleep(500); await click('[data-testid="play"]'); await sleep(8000); await scrollTo("h4", "center"); },
+    c2_play: async () => { await go("#/inbox/c2"); await sleep(500); await click('[data-testid="play"]'); await sleep(8000); await scrollTo(".md-body", "start"); },
     c2_out: async () => { await click(".tabs .tab:nth-of-type(3)"); await sleep(2800); await go("#/dashboard"); await click(".timeline-picker button:nth-of-type(3)"); await scrollTo(".srow.changed", "center"); },
     c3: async () => { await go("#/inbox/c3"); await sleep(400); await click('[data-testid="play"]'); await sleep(3200); await scrollTo(".verdict", "center"); },
     c4: async () => { await go("#/inbox/c4"); await sleep(300); await click('[data-testid="play"]'); await sleep(2200); await scrollTo(".verdict", "center"); },

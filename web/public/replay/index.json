@@ -1,14 +1,14 @@
 {
   "generated_from": "python -m agents.run --all",
   "mode": {
-    "engine": "rule-policy",
-    "provider": "none",
-    "model": "RulePolicyModel(결정적 규칙 엔진)",
-    "base_url": null,
-    "llm_called": false,
-    "note": "모델 API 호출 없음. deepagents 그래프·도구·서브에이전트·승인 인터럽트는 실제로 실행되고, LLM이 내릴 판단 자리를 규칙 엔진(agents/rules.py)의 결정적 절차가 대신했다.",
+    "engine": "llm",
+    "provider": "openai-compatible",
+    "model": "gemini-3.5-flash-lite",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "llm_called": true,
+    "note": "OpenAI 호환 Chat Completions API로 실제 LLM을 호출했다. 계획·도구 선택·요구사항 추출·변경 판별·초안 점검·문의 초안을 모델이 판단했고, 호출별 모델명·토큰 사용량은 records의 llm_usage에 기록했다. 일정표·체크리스트 서식과 저장소 저장은 결정적 보조 도구(write_schedule, format_checklist 등)가 맡는다.",
     "framework": "deepagents 0.7.53 / langchain 1.7.0 / langgraph 1.3.5",
-    "label": "Deep Agents 그래프 실행 + 규칙 엔진 정책(모델 호출 없음)"
+    "label": "Deep Agents + 실제 LLM(gemini-3.5-flash-lite) 판단"
   },
   "profile": {
     "user_id": "demo-user-01",
@@ -108,7 +108,7 @@
       "type": "notice_file",
       "received_at": "2026-12-20T09:10:00+09:00",
       "decision": "acted",
-      "reason": "새 공모전 「2026 그린데이터 아이디어 공모전」 등록: 요구사항 8개 항목과 서류 4종을 근거와 함께 저장, 일정표·체크리스트 생성."
+      "reason": "새 공모전 「2026 그린데이터 아이디어 공모전 공고」 등록: 요구사항 8개 항목과 서류 4종을 근거와 함께 저장, 일정표·체크리스트 생성."
     },
     {
       "id": "c2",
@@ -116,7 +116,7 @@
       "type": "notice_file",
       "received_at": "2026-12-20T10:05:00+09:00",
       "decision": "acted",
-      "reason": "「제5회 누리 앱 개발 챌린지」 정정 공지에서 실제 변경 3건(접수 마감, 양식 버전, 제출 서류 추가)만 반영, 재안내 1건은 유지. 신청서 양식 관련 문의 초안 작성."
+      "reason": "「제5회 누리 앱 개발 챌린지」 정정 공지에서 실제 변경 3건(접수 마감 연장, 참가 신청서 양식 v2 변경, 시연 영상 링크 추가)만 요구사항 저장소와 일정표에 반영하고, 체크리스트를 갱신하였으며 신청서 양식 및 추가 서류 관련 주최 측 문의 초안을 작성했습니다."
     },
     {
       "id": "c3",
@@ -124,7 +124,7 @@
       "type": "notice_file",
       "received_at": "2026-12-20T10:40:00+09:00",
       "decision": "silent",
-      "reason": "중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20 10:05에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(공백·줄바꿈만 다름). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다."
+      "reason": "중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20T10:05:00+09:00에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(전달 메일로 동일 내용 재도착). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다."
     },
     {
       "id": "c4",
@@ -132,7 +132,7 @@
       "type": "notice_file",
       "received_at": "2026-12-20T11:00:00+09:00",
       "decision": "silent",
-      "reason": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감 2027-01-22 17:00, 파일 용량 500MB, 제출처 portal https://starlight-film.example.org/entry). 알림·수정 없이 침묵합니다."
+      "reason": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감, 파일 용량, 제출 방법/제출처, 제출 형식, 파일명 규칙, 블라인드 심사 기준). 알림·수정 없이 침묵합니다."
     },
     {
       "id": "c5",
@@ -140,7 +140,7 @@
       "type": "draft_file",
       "received_at": "2026-12-20T21:30:00+09:00",
       "decision": "acted",
-      "reason": "초안 점검 결과 위험 6건 · 주의 1건. 위험 항목: 필수 서류 — 개인정보 수집·이용 동의서(양식 2), 분량 — 기획서 10쪽 이내, 파일 용량 — 20MB 이하, 파일명 규칙 — 팀명_작품명_기획서.pdf, 블라인드 — 본문에 성명·소속·학교 노출 금지, 블라인드 — 파일명에 성명·소속·학교 노출 금지"
+      "reason": "초안 점검 결과 위험 6건 · 주의 1건. 위험 항목: 개인정보 수집·이용 동의서(양식 2) 누락, 분량(12쪽>10쪽), 파일 용량(24.6MB>20MB), 파일명 규칙 위반, 본문 블라인드 위반, 파일명 블라인드 위반"
     },
     {
       "id": "c6",

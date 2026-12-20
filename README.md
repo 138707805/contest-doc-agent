@@ -15,24 +15,27 @@
 - 설명서: [`docs/description.pdf`](docs/description.pdf)
 - 제출용 ZIP: [`submission/contest-doc-agent-submission.zip`](submission/contest-doc-agent-submission.zip)
 
-> **실행 모드를 정직하게 밝힙니다.** 이 저장소의 실행 기록(`records/*.json`)은 모델 API 키가 없는 환경에서 만들었습니다.
-> `deepagents`의 `create_deep_agent` 그래프(계획 `write_todos` → 서브에이전트 `task` → 커스텀 도구 → 승인 인터럽트)는 **실제로 실행**되지만,
-> LLM이 내릴 판단 자리는 결정적 규칙 엔진 정책 모델(`RulePolicyModel`, 모델 호출 없음)이 대신했습니다. 모든 기록에
-> `"engine": "rule-policy", "llm_called": false`가 적혀 있습니다. `OPENAI_API_KEY`(+`OPENAI_BASE_URL`, `OPENAI_MODEL`)를 주면
-> 같은 그래프가 OpenAI 호환 LLM으로 돌아가는 코드 경로가 있지만, **이 환경에서는 LLM 모드를 실행·검증하지 못했습니다.**
+> **실행 모드 — 실제 LLM 호출**
+> 이 저장소의 실행 기록(`records/*.json`)은 **실제 LLM이 판단한 결과**입니다. Google AI Studio(Gemini API 무료 등급)의 OpenAI 호환 엔드포인트
+> (`https://generativelanguage.googleapis.com/v1beta/openai/`)로 `gemini-3.5-flash-lite`를 호출해 `deepagents`의 `create_deep_agent` 그래프
+> (계획 `write_todos` → 서브에이전트 `task` → 커스텀 도구 → 승인 인터럽트)를 실행했습니다. 8개 사례에서 총 **115회 모델 호출 · 1,009,077 토큰**
+> (입력 970,289 / 출력 38,788)을 썼고, 모든 기록에 `"engine": "llm", "llm_called": true`와 호출별 모델명·토큰·응답 시간(`llm_usage`)이 적혀 있습니다.
+> 계획·중복 판별·요구사항 추출과 변경 비교·초안 점검·문의 초안·최종 판단은 모델이 내렸고, 일정표·체크리스트 서식과 저장은 결정적 보조 도구가 맡습니다.
+> Gemini 3의 함수 호출에 필요한 `thought_signature`(`extra_content`)는 `GeminiChatOpenAI`가 메시지 사이에 보존하고, 무료 등급의 분당 한도(15 RPM)는
+> 호출 간격 조절과 429 재시도로 지킵니다. API 키가 없을 때는 같은 그래프가 규칙 정책 모델(`RulePolicyModel`, `--policy`)로 돌아갑니다.
 
 ## 제출 자료 목록
 
 | 자료 | 위치 |
 |---|---|
-| Deep Agents 구현(Python) | [`agents/`](agents) — 오케스트레이터 + 서브에이전트 3종 + 커스텀 도구 9종 + 계획 + 승인 인터럽트 |
-| 웹앱(Vite + React + TS) | [`web/`](web) — 대시보드 · 이벤트 받은함(재생) · 승인 카드 · 내 문서 점검 · 기록/trace, Cloudflare Pages 설정 `web/wrangler.toml`, Workers AI 함수 `web/functions/api/judge.ts` |
-| 실행 기록 8건 | [`records/`](records) — 행동 3 · 침묵 2(중복·변경 없음) · 거절 1 · 보류 1 · 승인 실행 1 |
+| Deep Agents 구현(Python) | [`agents/`](agents) — 오케스트레이터 + 서브에이전트 3종 + 커스텀 도구 12종 + 계획 + 승인 인터럽트 + 실제 LLM 모델 어댑터(`GeminiChatOpenAI`) |
+| 웹앱(Vite + React + TS) | [`web/`](web) — 대시보드 · 이벤트 받은함(재생) · 승인 카드 · 내 문서 점검 · 기록/trace(LLM 호출·토큰 표시), Cloudflare Pages 설정 `web/wrangler.toml`, Workers AI 함수 `web/functions/api/judge.ts`, Workers AI `[ai]` 바인딩을 감싼 OpenAI 호환 게이트웨이 `web/functions/api/v1/chat/completions.ts` |
+| 실행 기록 8건 | [`records/`](records) — 행동 3 · 침묵 2(중복·변경 없음) · 거절 1 · 보류 1 · 승인 실행 1, 모두 실제 LLM 실행(`llm_called: true`, `llm_usage` 포함) |
 | 예제 데이터(전부 가상) | [`example/`](example) — 공고문 3종(원문 txt+PDF), 정정·재안내·중복 공지, 초안 3종, 사용자 프로필·캘린더, 이벤트 8건 |
 | 설명서 PDF | [`docs/description.pdf`](docs/description.pdf) (원본 HTML `docs/description.html`) |
 | 데모 영상 | [`docs/demo.mp4`](docs/demo.mp4), 제작 스크립트 `scripts/record_demo.cjs` · `scripts/build_video.py` |
 | 화면 스크린샷 | [`docs/screens/`](docs/screens) |
-| 테스트 | `tests/`(pytest 15건), `web/src/lib/rules.test.ts`(vitest 5건) |
+| 테스트 | `tests/`(pytest 22건, 실제 LLM 기록 검증 포함), `web/src/lib/*.test.ts`(vitest 13건) |
 
 ## 사용 전 / 사용 후
 
@@ -64,7 +67,14 @@ python -m pytest -q
 ```
 - `--all`: c1~c8을 순서대로 처리해 `records/<id>.json`을 쓰고 `web/public/replay/`로 내보냅니다.
 - `--case <id>`: 시드 상태에서 그 앞 사례들을 먼저 재생(기록은 쓰지 않음)한 뒤 해당 사례만 기록합니다. 상태는 `runtime/`(git 제외)에 있습니다.
-- LLM 모드: `OPENAI_API_KEY`, `OPENAI_BASE_URL`(선택), `OPENAI_MODEL`(선택, 기본 `gpt-4.1-mini`)을 설정하면 같은 그래프가 `ChatOpenAI`로 실행됩니다. `--policy`로 규칙 정책을 강제할 수 있습니다.
+- LLM 모드: `OPENAI_API_KEY`, `OPENAI_BASE_URL`(선택), `OPENAI_MODEL`(선택)을 설정하면 같은 그래프가 `ChatOpenAI`로 실행됩니다. 기록은 이 환경에서 Google AI Studio 무료 Gemini API로 만들었습니다:
+  ```bash
+  OPENAI_API_KEY="<Gemini API 키>" \
+  OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/ \
+  OPENAI_MODEL=gemini-3.5-flash-lite \
+  python -m agents.run --all
+  ```
+  제출된 기록의 모델은 `gemini-3.5-flash-lite`(무료 등급 15 RPM·500 RPD)입니다. Gemini 엔드포인트에서는 `GeminiChatOpenAI`가 함수 호출의 `extra_content.google.thought_signature`를 메시지 사이에 보존하고(`GEMINI_RPM`으로 분당 호출 간격 조절, 기본 14 RPM), 역할별 모델은 `OPENAI_MODEL_<역할>`(예: `OPENAI_MODEL_DRAFT_REVIEWER`)로 바꿀 수 있습니다. `--policy`로 규칙 정책을 강제할 수 있습니다.
 - LangSmith: `LANGSMITH_API_KEY`(또는 `LANGCHAIN_API_KEY`)가 있으면 `LANGSMITH_TRACING=true`, 프로젝트 `contest-doc-agent`로 자동 활성화됩니다. 키가 없어도 앱 내 trace(`records/*.json`)는 항상 남습니다.
 
 ### 웹앱(Node 20+)
@@ -113,8 +123,9 @@ Cloudflare Pages 배포: `web/`를 프로젝트 루트로, 빌드 명령 `npm ru
                     (LANGSMITH_API_KEY가 있으면 LangSmith에도 동일 실행 기록)
 ```
 
-- `agents/graph.py` — 그래프 조립, 모델 선택(OpenAI 호환 LLM ↔ 규칙 정책)
-- `agents/tools.py` — 커스텀 도구(읽기 4, 쓰기 4, 승인 필요 외부 전송 1). 읽기 도구는 `example/` 밖을 읽지 못함
+- `agents/graph.py` — 그래프 조립, 모델 선택(OpenAI 호환 LLM ↔ 규칙 정책), Gemini `thought_signature` 보존·호출 간격 조절
+- `agents/prompts.py` — 실제 LLM 모드의 오케스트레이터·공고 분석가·초안 검수자·회신 작성자 시스템 프롬프트
+- `agents/tools.py` — 커스텀 도구(읽기 4, 쓰기 4, LLM 보조 3 — `write_requirements_from_analysis` 스키마·변경 검증, `build_requirement_checklist`, `format_checklist`, 승인 필요 외부 전송 1). 읽기 도구는 `example/` 밖을 읽지 못함
 - `agents/rules.py` — 결정적 규칙 엔진: 공고 파싱(근거 포함), 이전 상태 diff, 초안 점검, 일정·체크리스트·문의 초안 렌더링
 - `agents/policy.py` — `RulePolicyModel`: LLM 자리에 꽂는 결정적 채팅 모델. 에이전트별 판단 절차를 제너레이터로 적고, 매 턴 도구 결과를 재생해 다음 도구 호출을 낸다
 - `agents/trace.py` — 콜백으로 단계·도구 호출 기록, LangSmith 활성화 경로
@@ -127,8 +138,8 @@ Cloudflare Pages 배포: `web/`를 프로젝트 루트로, 빌드 명령 `npm ru
 
 ## 알려진 한계
 
-1. **LLM 판단은 검증하지 못함**: 기록은 규칙 정책 모드로 만들었습니다. LLM 모드 코드는 있으나 이 환경에 키가 없어 실행해 보지 못했고, LLM이 서브에이전트 JSON 형식을 지키는지 등은 확인되지 않았습니다.
-2. **공고문 파싱은 규칙 기반**: `접수 마감:`, `분량:`, `파일명 규칙:` 같은 표현을 찾습니다. 형식이 크게 다른 실제 공고문은 놓칠 수 있습니다(그래서 LLM 모드를 둠).
+1. **LLM 판단은 단일 무료 모델로 검증**: 기록은 `gemini-3.5-flash-lite` 무료 등급으로 실행해 검증했습니다. 모델이 도구 인자를 먼저 틀리게 내면 스키마 검증 도구(`write_requirements_from_analysis`)가 오류를 돌려주고 분석가를 다시 불러 고치는 자가 교정이 기록에 남아 있습니다(c1·c2). 무료 등급이라 분당 15회 요청 한도가 있어 호출 간격을 두었고, 8건 실행에 약 11분, 1,009,077 토큰을 사용했습니다. 유료 키나 큰 모델이 필요하면 `OPENAI_MODEL`/`OPENAI_MODEL_<역할>`로 바꿀 수 있습니다.
+2. **규칙 정책 모드는 보존**: API 키가 없거나 `--policy`를 주면 같은 그래프가 `RulePolicyModel`(결정적 규칙 엔진)로 돌아가 같은 판단을 재현합니다(테스트 `tests/test_agent_cases.py`·브라우저 규칙 점검은 이 모드로 검증). 공고문 파싱 규칙은 `접수 마감:`, `분량:`, `파일명 규칙:` 같은 표현을 찾습니다.
 3. **실시간 연동 없음**: 메일·드라이브를 직접 감시하지 않고 로컬 이벤트 파일을 재생합니다. 외부 전송은 실제로 보내지 않고 `runtime/outbox/`에 기록합니다.
 4. **PDF 직접 해석 안 함**: 읽기 도구는 PDF와 같은 내용을 쪽 구분자로 저장한 `.txt`를 읽습니다. 첨부 용량은 메타데이터의 시뮬레이션 값입니다.
 5. **웹앱은 기록 재생**: 받은함·승인 카드는 `records/`를 재생하며, 승인 카드 버튼은 브라우저 세션 기록만 바꿉니다(그래프 재실행 아님). 「내 문서 점검」만 붙여넣은 텍스트를 실시간으로 점검합니다.

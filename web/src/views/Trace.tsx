@@ -38,6 +38,9 @@ export default function Trace({ index, records, sel }: { index: Index; records: 
             <button key={t} className={tab === t ? "tab on" : "tab"} onClick={() => setTab(t)}>{{ steps: "단계", tools: "도구 호출", evidence: "근거", json: "원본 JSON" }[t]}</button>))}</div>
         </div>
         <p className="muted">모드: {rec.mode.label} · {rec.mode.framework} · LangSmith: {rec.langsmith.enabled ? `사용(${rec.langsmith.project})` : rec.langsmith.note}</p>
+        {rec.llm_usage && rec.llm_usage.calls > 0 && (
+          <p className="muted small" data-testid="llm-usage">실제 LLM 호출 {rec.llm_usage.calls}회 · 모델 {rec.llm_usage.models.join(", ")} · 토큰 입력 {rec.llm_usage.prompt_tokens.toLocaleString()} / 출력 {rec.llm_usage.completion_tokens.toLocaleString()} / 합계 {rec.llm_usage.total_tokens.toLocaleString()}</p>
+        )}
         {rec.mode.note && <p className="muted small">{rec.mode.note}</p>}
         {tab === "steps" && <div className="tablewrap"><table className="md"><thead><tr><th>#</th><th>ms</th><th>에이전트</th><th>유형</th><th>이름</th><th>내용</th></tr></thead>
           <tbody>{rec.deep_agents.steps.map((s) => <tr key={s.i}><td>{s.i}</td><td>{s.t_ms}</td><td>{AGENT_KO[s.agent] ?? s.agent}</td><td>{s.type}</td><td><code>{s.name}</code></td><td className="clip ssum">{formatStepSummary(s)}</td></tr>)}</tbody></table></div>}

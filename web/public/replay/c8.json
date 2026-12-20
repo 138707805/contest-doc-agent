@@ -2,22 +2,33 @@
   "case_id": "c8",
   "title": "제출 승인 요청 — 그린데이터 기획서 v2(수정본)",
   "mode": {
-    "engine": "rule-policy",
-    "provider": "none",
-    "model": "RulePolicyModel(결정적 규칙 엔진)",
-    "base_url": null,
-    "llm_called": false,
-    "note": "모델 API 호출 없음. deepagents 그래프·도구·서브에이전트·승인 인터럽트는 실제로 실행되고, LLM이 내릴 판단 자리를 규칙 엔진(agents/rules.py)의 결정적 절차가 대신했다.",
+    "engine": "llm",
+    "provider": "openai-compatible",
+    "model": "gemini-3.5-flash-lite",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "llm_called": true,
+    "note": "OpenAI 호환 Chat Completions API로 실제 LLM을 호출했다. 계획·도구 선택·요구사항 추출·변경 판별·초안 점검·문의 초안을 모델이 판단했고, 호출별 모델명·토큰 사용량은 records의 llm_usage에 기록했다. 일정표·체크리스트 서식과 저장소 저장은 결정적 보조 도구(write_schedule, format_checklist 등)가 맡는다.",
     "framework": "deepagents 0.7.53 / langchain 1.7.0 / langgraph 1.3.5",
-    "label": "Deep Agents 그래프 실행 + 규칙 엔진 정책(모델 호출 없음)"
+    "label": "Deep Agents + 실제 LLM(gemini-3.5-flash-lite) 판단"
   },
   "langsmith": {
     "enabled": false,
     "note": "LangSmith 키 없음 — 앱 내 trace(records/*.json)만 기록"
   },
+  "llm_usage": {
+    "called": true,
+    "calls": 16,
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "prompt_tokens": 128659,
+    "completion_tokens": 3465,
+    "total_tokens": 132124,
+    "latency_ms": 68373
+  },
   "run": {
-    "started_at": "2026-12-20T18:03:34+09:00",
-    "duration_ms": 190
+    "started_at": "2026-12-21T07:20:29+09:00",
+    "duration_ms": 68991
   },
   "input": {
     "event": {
@@ -58,7 +69,7 @@
         "status": "completed"
       },
       {
-        "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
+        "content": "승인 카드로 제출 요청",
         "status": "completed"
       },
       {
@@ -72,74 +83,74 @@
     "steps": [
       {
         "i": 1,
-        "t_ms": 81,
+        "t_ms": 2460,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "제출 요청. 외부 전송이므로 재점검 후 승인 카드로만 진행한다.",
+        "summary": "",
         "next_tools": [
           "write_todos"
         ]
       },
       {
         "i": 2,
-        "t_ms": 85,
+        "t_ms": 2464,
         "agent": "orchestrator",
         "type": "plan",
         "name": "write_todos",
         "summary": "계획 4단계",
         "todos": [
           {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "in_progress"
+            "status": "in_progress",
+            "content": "초안 검수자: 제출 직전 재점검"
           },
           {
-            "content": "체크리스트 저장",
+            "status": "pending",
+            "content": "체크리스트 저장"
+          },
+          {
+            "content": "승인 카드로 제출 요청",
             "status": "pending"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "pending"
-          },
-          {
-            "content": "결과 기록",
-            "status": "pending"
+            "status": "pending",
+            "content": "결과 기록"
           }
         ]
       },
       {
         "i": 3,
-        "t_ms": 90,
+        "t_ms": 7123,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "초안 검수자 호출",
+        "summary": "",
         "next_tools": [
           "task"
         ]
       },
       {
         "i": 4,
-        "t_ms": 92,
+        "t_ms": 7128,
         "agent": "orchestrator",
         "type": "subagent_start",
         "name": "draft-reviewer",
-        "summary": "제출 직전 재점검: 초안을 원문 그대로 읽고 요구사항과 대조해 통과/주의/위험 체크리스트를 만들어라.\n```json\n{\"draft_path\": \"drafts/A_draft_v2.txt\", \"notice_id\": \"HB-2026-031\"}\n```"
+        "summary": "제출 직전 재점검: 초안을 원문 그대로 읽고 요구사항과 대조해 통과/주의/위험 체크리스트를 만들어라.\n```json\n{\"draft_path\": \"drafts/A_draft_v2.txt\", \"notice_id\": \"HB-2026-031\", \"now\": \"2026-12-21T23:00:00+09:00\"}\n```"
       },
       {
         "i": 5,
-        "t_ms": 100,
+        "t_ms": 10800,
         "agent": "draft-reviewer",
         "type": "model",
         "name": "판단",
-        "summary": "첨부 메타데이터(파일명·용량·서류 묶음)를 확인한다.",
+        "summary": "",
         "next_tools": [
           "inspect_attachment"
         ]
       },
       {
         "i": 6,
-        "t_ms": 102,
+        "t_ms": 10803,
         "agent": "draft-reviewer",
         "type": "tool",
         "name": "inspect_attachment",
@@ -147,18 +158,18 @@
       },
       {
         "i": 7,
-        "t_ms": 105,
+        "t_ms": 14753,
         "agent": "draft-reviewer",
         "type": "model",
         "name": "판단",
-        "summary": "초안 원문을 쪽 단위로 읽는다.",
+        "summary": "",
         "next_tools": [
           "read_document"
         ]
       },
       {
         "i": 8,
-        "t_ms": 107,
+        "t_ms": 14757,
         "agent": "draft-reviewer",
         "type": "tool",
         "name": "read_document",
@@ -166,18 +177,18 @@
       },
       {
         "i": 9,
-        "t_ms": 111,
+        "t_ms": 19608,
         "agent": "draft-reviewer",
         "type": "model",
         "name": "판단",
-        "summary": "대조할 요구사항(최신 정정 반영본)을 읽는다.",
+        "summary": "",
         "next_tools": [
           "read_requirements"
         ]
       },
       {
         "i": 10,
-        "t_ms": 113,
+        "t_ms": 19612,
         "agent": "draft-reviewer",
         "type": "tool",
         "name": "read_requirements",
@@ -185,18 +196,18 @@
       },
       {
         "i": 11,
-        "t_ms": 117,
+        "t_ms": 23111,
         "agent": "draft-reviewer",
         "type": "model",
         "name": "판단",
-        "summary": "블라인드 점검용 개인 식별 정보와 일정 선호를 읽는다.",
+        "summary": "",
         "next_tools": [
           "read_profile"
         ]
       },
       {
         "i": 12,
-        "t_ms": 119,
+        "t_ms": 23113,
         "agent": "draft-reviewer",
         "type": "tool",
         "name": "read_profile",
@@ -204,155 +215,137 @@
       },
       {
         "i": 13,
-        "t_ms": 123,
+        "t_ms": 31931,
         "agent": "draft-reviewer",
         "type": "final",
         "name": "최종 응답",
-        "summary": "{\"notice_id\": \"HB-2026-031\", \"title\": \"제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\", \"filename\": \"물결_빗물지도_기획서.pdf\", \"items\": [{\"id\": \"doc:참가 신청서\", \"label\": \"필수 서류 — 참가 신청서(양식 1)\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 신청서(양식 1)\", \"evidence\": [{\"doc\": \"notices/A_greendata_2026.txt\", \"page\": 2, \"line\": 2, \"quote\": \"- 참가 신청서(양식 1) [필수]\"}]}, {\"id\": \"doc:기획서\", \"label\": \"필수 서류 — 기획서\", \"status\": \"pass\", \"detail\": \"첨부됨: 기획서\", \"evidence\": [{\"doc\": \"notices/A_greendata_2026.txt\", \"page\": 2, \"line\": 3, \"quote\": \"- 기획서 [필수]\"}]}, {\"id\": \"doc:개인정보 수집·이용 동의서\", \"label\": \"필수 서류 — 개인정보 수집·이용 동의서(양식 2)\", \"…(+4202자)",
+        "summary": "{\"notice_id\": \"HB-2026-031\", \"title\": \"2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\", \"filename\": \"물결_빗물지도_기획서.pdf\", \"items\": [{\"id\": \"doc:참가 신청서\", \"label\": \"필수 서류 — 참가 신청서\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 신청서(양식 1)\"}, {\"id\": \"doc:기획서\", \"label\": \"필수 서류 — 기획서\", \"status\": \"pass\", \"detail\": \"첨부됨: 기획서\"}, {\"id\": \"doc:개인정보 수집·이용 동의서\", \"label\": \"필수 서류 — 개인정보 수집·이용 동의서\", \"status\": \"pass\", \"detail\": \"첨부됨: 개인정보 수집·이용 동의서(양식 2)\"}, {\"id\": \"doc:참고 자료\", \"label\": \"선택 서류 — 참고 자료\", \"status\": \"pass\", \"detail\": \"선택 서류(미첨부 가능)\"}, {\"id\": \"page_limit\", \"label\": \"분량 — 기획서\", \"status\": \"pass\", \"detail\": \"현재 10쪽\", \"evid…(+1332자)",
         "next_tools": []
       },
       {
         "i": 14,
-        "t_ms": 125,
+        "t_ms": 31934,
         "agent": "orchestrator",
         "type": "subagent_end",
         "name": "draft-reviewer",
-        "summary": "{\"notice_id\": \"HB-2026-031\", \"title\": \"제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\", \"filename\": \"물결_빗물지도_기획서.pdf\", \"items\": [{\"id\": \"doc:참가 신청서\", \"label\": \"필수 서류 — 참가 신청서(양식 1)\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 신청서(양식 1)\", \"evidence\": [{\"doc\": \"notices/A_greendata_2026.txt\", \"page\": 2, \"line\": 2, \"quote\": \"- 참가 신청서(양식 1) [필수]\"}]}, {\"id\": \"doc:기획서\", \"label\": \"필수 서류 — 기획서\", \"status\": \"p…(+4402자)"
+        "summary": "{\"notice_id\": \"HB-2026-031\", \"title\": \"2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\", \"filename\": \"물결_빗물지도_기획서.pdf\", \"items\": [{\"id\": \"doc:참가 신청서\", \"label\": \"필수 서류 — 참가 신청서\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 신청서(양식 1)\"}, {\"id\": \"doc:기획서\", \"label\": \"필수 서류 — 기획서\", \"status\": \"pass\", \"detail\": \"첨부됨: 기획서\"}, {\"id\": \"doc:개인정보 수집·이용 동의서\", \"label\": \"필수 서류 — 개인정보 수집·이용 동의서\", \"status\": \"pass\", \"detail\": \"첨부됨: 개…(+1532자)"
       },
       {
         "i": 15,
-        "t_ms": 128,
+        "t_ms": 34356,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "재점검 판정 주의.",
+        "summary": "",
         "next_tools": [
           "write_todos"
         ]
       },
       {
         "i": 16,
-        "t_ms": 131,
+        "t_ms": 34360,
         "agent": "orchestrator",
         "type": "plan",
         "name": "write_todos",
         "summary": "계획 4단계",
         "todos": [
           {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
+            "status": "completed",
+            "content": "초안 검수자: 제출 직전 재점검"
           },
           {
-            "content": "체크리스트 저장",
-            "status": "in_progress"
+            "status": "in_progress",
+            "content": "체크리스트 저장"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
+            "content": "승인 카드로 제출 요청",
             "status": "pending"
           },
           {
-            "content": "결과 기록",
-            "status": "pending"
+            "status": "pending",
+            "content": "결과 기록"
           }
         ]
       },
       {
         "i": 17,
-        "t_ms": 134,
+        "t_ms": 39149,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "체크리스트 저장",
+        "summary": "",
+        "next_tools": [
+          "format_checklist"
+        ]
+      },
+      {
+        "i": 18,
+        "t_ms": 39152,
+        "agent": "orchestrator",
+        "type": "tool",
+        "name": "format_checklist",
+        "summary": "{\"title\": \"2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\", \"items\": [{\"detail\": \"첨부됨: 참가 신청서(양식 1)\", \"label\": \"필수 서류 — 참가 신청서\", \"status\": \"pass\", \"id\": \"doc:참가 신청서\"}, {\"status\": \"pass\", \"label\": \"필수 서류 — 기획서\", \"detail\": \"첨부됨: 기획서\", \"id\": \"doc:기획서\"}, {\"label\": \"필수 서류 — 개인정보 수집·이용 동의서\", \"detail\": \"첨부됨: 개인정보 수…(+1419자)"
+      },
+      {
+        "i": 19,
+        "t_ms": 44362,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "",
         "next_tools": [
           "write_deliverable"
         ]
       },
       {
-        "i": 18,
-        "t_ms": 137,
+        "i": 20,
+        "t_ms": 44365,
         "agent": "orchestrator",
         "type": "tool",
         "name": "write_deliverable",
-        "summary": "{\"kind\": \"checklist\", \"title\": \"제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\", \"markdown\": \"## 제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\\n판정: ⚠️ 주의 (통과 11 · 주의 1 · 위험 0)\\n\\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 1) — 첨부됨: 참가 신청서(양식 1)\\n  - 근거: notices/A_greendata_2026.txt 2쪽 「- 참가 신청서(양식 1)…(+2864자)"
+        "summary": "{\"kind\": \"checklist\", \"title\": \"2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\", \"markdown\": \"## 제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\\n판정: ⚠️ 주의 (통과 13 · 주의 1 · 위험 0)\\n\\n- [x] ✅ **통과** 필수 서류 — 참가 신청서 — 첨부됨: 참가 신청서(양식 1)\\n- [x] ✅ **통과** 필수 서류 — 기획서 — 첨부됨: 기획서\\n- [x] ✅ **통과** 필수 서류 — 개인정보 수집·이용 동…(+997자)"
       },
       {
-        "i": 19,
-        "t_ms": 140,
+        "i": 21,
+        "t_ms": 46174,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "제출처(채널·주소)를 저장소에서 확인한다.",
+        "summary": "",
         "next_tools": [
           "read_requirements"
         ]
       },
       {
-        "i": 20,
-        "t_ms": 143,
+        "i": 22,
+        "t_ms": 46177,
         "agent": "orchestrator",
         "type": "tool",
         "name": "read_requirements",
         "summary": "{\"notice_id\": \"HB-2026-031\"}"
       },
       {
-        "i": 21,
-        "t_ms": 147,
-        "agent": "orchestrator",
-        "type": "model",
-        "name": "판단",
-        "summary": "권고: 제출 가능(주의 1건 확인)",
-        "next_tools": [
-          "write_todos"
-        ]
-      },
-      {
-        "i": 22,
-        "t_ms": 149,
-        "agent": "orchestrator",
-        "type": "plan",
-        "name": "write_todos",
-        "summary": "계획 4단계",
-        "todos": [
-          {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
-          },
-          {
-            "content": "체크리스트 저장",
-            "status": "completed"
-          },
-          {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "in_progress"
-          },
-          {
-            "content": "결과 기록",
-            "status": "pending"
-          }
-        ]
-      },
-      {
         "i": 23,
-        "t_ms": 152,
+        "t_ms": 52126,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "외부 전송 도구 호출 → 승인 카드 표시. 권고: 제출 가능(주의 1건 확인)",
+        "summary": "",
         "next_tools": [
           "send_submission"
         ]
       },
       {
         "i": 24,
-        "t_ms": 156,
+        "t_ms": 52129,
         "agent": "orchestrator",
         "type": "approval_request",
         "name": "send_submission",
-        "summary": "승인 카드 표시: https://greendata-contest.example.org/submit — 판정 주의 (위험 0 · 주의 1 · 통과 11). 권고: 제출 가능(주의 1건 확인)"
+        "summary": "승인 카드 표시: https://greendata-contest.example.org/submit — 판정 주의 (위험 0 · 주의 1 · 통과 13). 권고: 제출 가능(주의 1건 확인)"
       },
       {
         "i": 25,
-        "t_ms": 156,
+        "t_ms": 52129,
         "agent": "orchestrator",
         "type": "approval_decision",
         "name": "approve",
@@ -360,131 +353,94 @@
       },
       {
         "i": 26,
-        "t_ms": 160,
+        "t_ms": 52134,
         "agent": "orchestrator",
         "type": "tool",
         "name": "send_submission",
-        "summary": "{\"notice_id\": \"HB-2026-031\", \"channel\": \"portal\", \"destination\": \"https://greendata-contest.example.org/submit\", \"files\": [\"물결_빗물지도_기획서.pdf\"], \"summary\": \"판정 주의 (위험 0 · 주의 1 · 통과 11). 권고: 제출 가능(주의 1건 확인)\"}"
+        "summary": "{\"destination\": \"https://greendata-contest.example.org/submit\", \"channel\": \"portal\", \"files\": [\"물결_빗물지도_기획서.pdf\"], \"summary\": \"판정 주의 (위험 0 · 주의 1 · 통과 13). 권고: 제출 가능(주의 1건 확인)\", \"notice_id\": \"HB-2026-031\"}"
       },
       {
         "i": 27,
-        "t_ms": 164,
+        "t_ms": 55303,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "승인 결과 기록",
-        "next_tools": [
-          "write_todos"
-        ]
-      },
-      {
-        "i": 28,
-        "t_ms": 166,
-        "agent": "orchestrator",
-        "type": "plan",
-        "name": "write_todos",
-        "summary": "계획 4단계",
-        "todos": [
-          {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
-          },
-          {
-            "content": "체크리스트 저장",
-            "status": "completed"
-          },
-          {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "completed"
-          },
-          {
-            "content": "결과 기록",
-            "status": "in_progress"
-          }
-        ]
-      },
-      {
-        "i": 29,
-        "t_ms": 170,
-        "agent": "orchestrator",
-        "type": "model",
-        "name": "판단",
-        "summary": "상태: 제출 완료",
+        "summary": "",
         "next_tools": [
           "write_schedule"
         ]
       },
       {
-        "i": 30,
-        "t_ms": 172,
+        "i": 28,
+        "t_ms": 55308,
         "agent": "orchestrator",
         "type": "tool",
         "name": "write_schedule",
-        "summary": "{\"highlight_changes\": {}, \"status_updates\": {\"HB-2026-031\": \"제출 완료(승인됨)\"}}"
+        "summary": "{\"status_updates\": {\"HB-2026-031\": \"제출 완료(승인됨)\"}, \"highlight_changes\": {}}"
       },
       {
-        "i": 31,
-        "t_ms": 178,
+        "i": 29,
+        "t_ms": 60366,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "실행 기록",
+        "summary": "",
         "next_tools": [
           "write_log"
         ]
       },
       {
-        "i": 32,
-        "t_ms": 181,
+        "i": 30,
+        "t_ms": 60372,
         "agent": "orchestrator",
         "type": "tool",
         "name": "write_log",
-        "summary": "{\"decision\": \"approved_executed\", \"reason\": \"사용자가 [승인] → https://greendata-contest.example.org/submit로 제출 실행(데모: outbox 기록).\", \"evidence\": [{\"doc\": \"notices/A_greendata_2026.txt\", \"page\": 2, \"line\": 12, \"quote\": \"제출 방법: 공모전 누리집(https://greendata-contest.example.org/submit) 온라인 접수\"}]}"
+        "summary": "{\"decision\": \"approved_executed\", \"reason\": \"사용자가 [승인] → https://greendata-contest.example.org/submit로 제출 실행(데모: outbox 기록).\", \"evidence\": [{\"doc\": \"notices/A_greendata_2026.txt\", \"page\": 2, \"quote\": \"제출 방법: 공모전 누리집(https://greendata-contest.example.org/submit) 온라인 접수\", \"line\": 10}]}"
       },
       {
-        "i": 33,
-        "t_ms": 184,
+        "i": 31,
+        "t_ms": 64315,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "완료",
+        "summary": "",
         "next_tools": [
           "write_todos"
         ]
       },
       {
-        "i": 34,
-        "t_ms": 185,
+        "i": 32,
+        "t_ms": 64318,
         "agent": "orchestrator",
         "type": "plan",
         "name": "write_todos",
         "summary": "계획 4단계",
         "todos": [
           {
-            "content": "초안 검수자: 제출 직전 재점검",
+            "status": "completed",
+            "content": "초안 검수자: 제출 직전 재점검"
+          },
+          {
+            "status": "completed",
+            "content": "체크리스트 저장"
+          },
+          {
+            "content": "승인 카드로 제출 요청",
             "status": "completed"
           },
           {
-            "content": "체크리스트 저장",
-            "status": "completed"
-          },
-          {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "completed"
-          },
-          {
-            "content": "결과 기록",
-            "status": "completed"
+            "status": "completed",
+            "content": "결과 기록"
           }
         ]
       },
       {
-        "i": 35,
-        "t_ms": 190,
+        "i": 33,
+        "t_ms": 68991,
         "agent": "orchestrator",
         "type": "final",
         "name": "최종 응답",
-        "summary": "사용자가 [승인] → https://greendata-contest.example.org/submit로 제출 실행(데모: outbox 기록).",
+        "summary": "## 그린데이터 기획서 v2 제출 완료 안내\n\n- **공고명:** 2026 그린데이터 아이디어 공모전 (`HB-2026-031`)\n- **제출 파일:** `물결_빗물지도_기획서.pdf` (용량: 14.0MB, 분량: 10쪽)\n- **최종 점검 결과:** ⚠️ 주의 1건 (마감일 및 학회 일정 충돌 주의), 위험 0건, 통과 13건\n- **조치 결과:** 사용자의 [승인]에 따라 포털 주소(`https://greendata-contest.example.org/submit`)로 제출이 완료되었습니다. (데모 아웃박스 기록 완료)",
         "next_tools": []
       }
     ]
@@ -494,81 +450,25 @@
   ],
   "evidence": [
     {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 2,
-      "line": 2,
-      "quote": "- 참가 신청서(양식 1) [필수]",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
+      "doc": "drafts/A_draft_v2.txt",
+      "page": 1,
+      "line": 1,
+      "quote": "빗물지도: 동네 침수 위험을 미리 알려주는 공공데이터 앱 — 기획서",
+      "claim": "2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
     },
     {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 2,
-      "line": 3,
-      "quote": "- 기획서 [필수]",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
-    },
-    {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 2,
-      "line": 4,
-      "quote": "- 개인정보 수집·이용 동의서(양식 2) [필수]",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
-    },
-    {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 2,
-      "line": 5,
-      "quote": "- 참고 자료(데이터 출처 목록 등) [선택]",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
-    },
-    {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 2,
-      "line": 8,
-      "quote": "분량: 기획서 A4 10쪽 이내 (표지·목차 포함)",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
+      "doc": "drafts/A_draft_v2.txt",
+      "page": 10,
+      "line": 1,
+      "quote": "6. 기대 효과",
+      "claim": "2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
     },
     {
       "doc": "notices/A_greendata_2026.txt",
       "page": 2,
       "line": 10,
-      "quote": "파일 용량: 파일당 20MB 이하",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
-    },
-    {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 2,
-      "line": 9,
-      "quote": "제출 형식: PDF",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
-    },
-    {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 2,
-      "line": 11,
-      "quote": "파일명 규칙: 팀명_작품명_기획서.pdf",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
-    },
-    {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 2,
-      "line": 13,
-      "quote": "블라인드 심사: 기획서 본문·파일명·파일 속성에 성명, 소속, 학교를 기재할 경우 감점 또는 실격 처리합니다.",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
-    },
-    {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 2,
-      "line": 12,
       "quote": "제출 방법: 공모전 누리집(https://greendata-contest.example.org/submit) 온라인 접수",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
-    },
-    {
-      "doc": "notices/A_greendata_2026.txt",
-      "page": 1,
-      "line": 11,
-      "quote": "접수 마감: 2027년 1월 15일(금) 18:00",
-      "claim": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf"
+      "claim": "사용자가 [승인] → https://greendata-contest.example.org/submit로 제출 실행(데모: outbox 기록)."
     }
   ],
   "tool_calls": [
@@ -578,24 +478,24 @@
       "args": {
         "todos": [
           {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "in_progress"
+            "status": "in_progress",
+            "content": "초안 검수자: 제출 직전 재점검"
           },
           {
-            "content": "체크리스트 저장",
+            "status": "pending",
+            "content": "체크리스트 저장"
+          },
+          {
+            "content": "승인 카드로 제출 요청",
             "status": "pending"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "pending"
-          },
-          {
-            "content": "결과 기록",
-            "status": "pending"
+            "status": "pending",
+            "content": "결과 기록"
           }
         ]
       },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'in_progress'}, {'content': '체크리스트 저장', 'status': 'pending'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'pending'}, {'content': '결과 기록', 'status': 'pending'}]",
+      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'in_progress'}, {'content': '체크리스트 저장', 'status': 'pending'}, {'content': '승인 카드로 제출 요청', 'status': 'pending'}, {'content': '결과 기록', 'status': 'pending'}]",
       "ms": 0
     },
     {
@@ -622,7 +522,7 @@
       "args": {
         "notice_id": "HB-2026-031"
       },
-      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}], \"requirements\": {\"notice_id\": \"HB-2026-031\", \"title\": \"2026 그린데이터 아이디어 공모전 공고\", \"fields\": {\"deadline\": {\"value\": \"2027-01-15T18:00:00+09:00\", \"evidence\": {\"doc\": \"notices/A_greenda…(+2126자)",
+      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}], \"requirements\": {\"notice_id\": \"HB-2026-031\", \"title\": \"2026 그린데이터 아이디어 공모전 공고\", \"fields\": {\"blind\": {\"value\": {\"forbidden\": [\"성명\", \"소속\", \"학교\"], \"filename_too\": true}, \"evidence\": {…(+2124자)",
       "ms": 1
     },
     {
@@ -630,17 +530,17 @@
       "name": "read_profile",
       "args": {},
       "result_preview": "{\"profile\": {\"user_id\": \"demo-user-01\", \"name\": \"김하람\", \"persona\": \"물리학과 졸업 후 1인 앱 개발자로 일하며, 공모전·해커톤 3건을 동시에 준비하는 참가자\", \"school\": \"가온대학교 물리학과\", \"school_aliases\": [\"가온대학교\", \"가온대\"], \"affiliation\": \"하람랩\", \"team_name\": \"물결\", \"email\": \"haram@example.com\", \"goals\": [\"2027년 1분기까지 공모전 2건 이상 서류 통과\", \"마감 직전 밤샘 없이 3일 전에 제출 서류 완성\", \"블라인드 규정 위반으로 감점받는 일을 0건으로 만들기\"], \"preferences\": {\"buffer_days\": 3, \"notify_policy\": \"실제로 바뀐 것이 있을 때만 알림, 중복·변경 없음은 조용히 기록만\", \"blind_strict\": true, \"reply_tone\": \"정중하고 짧게(5문장 이내), 근거 문장 인용\", \"preferred_format\": \"PDF\", \"work_hours\": \"평일 22:00~02:00, 주말 오후\", \"external_actions\": \"제출·메일 발송은 반드시 내가 승인한 뒤에만\"}, \"note\": \"가상의 예제 사용자입니다. 실제 인물과 무관합니다.\"}, \"calendar\": {\"owner\": \"demo-user-01\", \"timezone\": \"Asia/Seoul\", \"events\": [{\"title\": \"본업 앱 릴리스 주간(가상)\", \"start\": \"2026-12-23\", \"end\"…(+163자)",
-      "ms": 1
+      "ms": 0
     },
     {
       "agent": "orchestrator",
       "name": "task",
       "args": {
-        "subagent_type": "draft-reviewer",
-        "description": "제출 직전 재점검: 초안을 원문 그대로 읽고 요구사항과 대조해 통과/주의/위험 체크리스트를 만들어라.\n```json\n{\"draft_path\": \"drafts/A_draft_v2.txt\", \"notice_id\": \"HB-2026-031\"}\n```"
+        "description": "제출 직전 재점검: 초안을 원문 그대로 읽고 요구사항과 대조해 통과/주의/위험 체크리스트를 만들어라.\n```json\n{\"draft_path\": \"drafts/A_draft_v2.txt\", \"notice_id\": \"HB-2026-031\", \"now\": \"2026-12-21T23:00:00+09:00\"}\n```",
+        "subagent_type": "draft-reviewer"
       },
-      "result_preview": "{\"notice_id\": \"HB-2026-031\", \"title\": \"제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\", \"filename\": \"물결_빗물지도_기획서.pdf\", \"items\": [{\"id\": \"doc:참가 신청서\", \"label\": \"필수 서류 — 참가 신청서(양식 1)\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 신청서(양식 1)\", \"evidence\": [{\"doc\": \"notices/A_greendata_2026.txt\", \"page\": 2, \"line\": 2, \"quote\": \"- 참가 신청서(양식 1) [필수]\"}]}, {\"id\": \"doc:기획서\", \"label\": \"필수 서류 — 기획서\", \"status\": \"pass\", \"detail\": \"첨부됨: 기획서\", \"evidence\": [{\"doc\": \"notices/A_greendata_2026.txt\", \"page\": 2, \"line\": 3, \"quote\": \"- 기획서 [필수]\"}]}, {\"id\": \"doc:개인정보 수집·이용 동의서\", \"label\": \"필수 서류 — 개인정보 수집·이용 동의서(양식 2)\", \"status\": \"pass\", \"detail\": \"첨부됨: 개인정보 수집·이용 동의서(양식 2)\", \"evidence\": [{\"doc\": \"notices/A_greendata_2026.txt\", \"page\": 2, \"line\": 4, \"quote\": \"- 개인정보 수집·이용 동의서(양식 2) [필수]\"}]}, {\"id\": \"doc:참고 자료\", \"label…(+4002자)",
-      "ms": 33
+      "result_preview": "{\"notice_id\": \"HB-2026-031\", \"title\": \"2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\", \"filename\": \"물결_빗물지도_기획서.pdf\", \"items\": [{\"id\": \"doc:참가 신청서\", \"label\": \"필수 서류 — 참가 신청서\", \"status\": \"pass\", \"detail\": \"첨부됨: 참가 신청서(양식 1)\"}, {\"id\": \"doc:기획서\", \"label\": \"필수 서류 — 기획서\", \"status\": \"pass\", \"detail\": \"첨부됨: 기획서\"}, {\"id\": \"doc:개인정보 수집·이용 동의서\", \"label\": \"필수 서류 — 개인정보 수집·이용 동의서\", \"status\": \"pass\", \"detail\": \"첨부됨: 개인정보 수집·이용 동의서(양식 2)\"}, {\"id\": \"doc:참고 자료\", \"label\": \"선택 서류 — 참고 자료\", \"status\": \"pass\", \"detail\": \"선택 서류(미첨부 가능)\"}, {\"id\": \"page_limit\", \"label\": \"분량 — 기획서\", \"status\": \"pass\", \"detail\": \"현재 10쪽\", \"evidence\": [{\"doc\": \"drafts/A_draft_v2.txt\", \"line\": 1, \"page\": 1, \"quote\": \"빗물지도: 동네 침수 위험을 미리 알려주는 공공데이터 앱 — 기획서\"}, {\"doc\": \"drafts/A_draft_v2.txt\", \"line\": 1, \"page\": 10, \"quote\": \"6. 기대 효과\"}]}, {\"id\":…(+1132자)",
+      "ms": 24806
     },
     {
       "agent": "orchestrator",
@@ -648,107 +548,156 @@
       "args": {
         "todos": [
           {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
+            "status": "completed",
+            "content": "초안 검수자: 제출 직전 재점검"
           },
           {
-            "content": "체크리스트 저장",
-            "status": "in_progress"
+            "status": "in_progress",
+            "content": "체크리스트 저장"
           },
           {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
+            "content": "승인 카드로 제출 요청",
             "status": "pending"
           },
           {
-            "content": "결과 기록",
-            "status": "pending"
+            "status": "pending",
+            "content": "결과 기록"
           }
         ]
       },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'in_progress'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'pending'}, {'content': '결과 기록', 'status': 'pending'}]",
+      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'in_progress'}, {'content': '승인 카드로 제출 요청', 'status': 'pending'}, {'content': '결과 기록', 'status': 'pending'}]",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "format_checklist",
+      "args": {
+        "title": "2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf",
+        "items": [
+          {
+            "detail": "첨부됨: 참가 신청서(양식 1)",
+            "label": "필수 서류 — 참가 신청서",
+            "status": "pass",
+            "id": "doc:참가 신청서"
+          },
+          {
+            "status": "pass",
+            "label": "필수 서류 — 기획서",
+            "detail": "첨부됨: 기획서",
+            "id": "doc:기획서"
+          },
+          {
+            "label": "필수 서류 — 개인정보 수집·이용 동의서",
+            "detail": "첨부됨: 개인정보 수집·이용 동의서(양식 2)",
+            "id": "doc:개인정보 수집·이용 동의서",
+            "status": "pass"
+          },
+          {
+            "status": "pass",
+            "id": "doc:참고 자료",
+            "label": "선택 서류 — 참고 자료",
+            "detail": "선택 서류(미첨부 가능)"
+          },
+          {
+            "id": "page_limit",
+            "status": "pass",
+            "detail": "현재 10쪽",
+            "label": "분량 — 기획서",
+            "evidence": [
+              {
+                "quote": "빗물지도: 동네 침수 위험을 미리 알려주는 공공데이터 앱 — 기획서",
+                "page": 1,
+                "doc": "drafts/A_draft_v2.txt",
+                "line": 1
+              },
+              {
+                "quote": "6. 기대 효과",
+                "doc": "drafts/A_draft_v2.txt",
+                "page": 10,
+                "line": 1
+              }
+            ]
+          },
+          {
+            "status": "pass",
+            "detail": "현재 14.0MB",
+            "id": "size",
+            "label": "파일 용량 — 20MB 이하"
+          },
+          {
+            "status": "pass",
+            "detail": "현재 PDF",
+            "id": "format",
+            "label": "제출 형식 — PDF"
+          },
+          {
+            "detail": "현재 파일명 '물결_빗물지도_기획서.pdf'는 규칙과 일치합니다.",
+            "id": "filename",
+            "label": "파일명 규칙 — 팀명_작품명_기획서.pdf",
+            "status": "pass"
+          },
+          {
+            "detail": "발견되지 않음",
+            "id": "blind:body",
+            "status": "pass",
+            "label": "블라인드 — 본문 성명·소속·학교 노출 금지"
+          },
+          {
+            "detail": "파일명에 성명·소속·학교가 포함되지 않음",
+            "id": "blind:filename",
+            "status": "pass",
+            "label": "블라인드 — 파일명에 성명·소속·학교 노출 금지"
+          },
+          {
+            "label": "개인정보 — 연락처 노출 금지",
+            "detail": "발견되지 않음",
+            "status": "pass",
+            "id": "privacy:body"
+          },
+          {
+            "id": "form_version",
+            "label": "양식 버전",
+            "detail": "첨부 신청서 양식: v1",
+            "status": "pass"
+          },
+          {
+            "status": "pass",
+            "detail": "누리집 업로드: https://greendata-contest.example.org/submit",
+            "label": "제출처",
+            "id": "destination"
+          },
+          {
+            "id": "deadline",
+            "label": "마감 여유",
+            "detail": "마감 2027-01-15 18:00 · D-25 · 내 목표일 2027-01-12 (마감 3일 전) · 일정 충돌: 학회 포스터 발표 — 대전(가상) 2027-01-13~2027-01-14",
+            "status": "warn"
+          }
+        ]
+      },
+      "result_preview": "{\"ok\": true, \"markdown\": \"## 제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\\n판정: ⚠️ 주의 (통과 13 · 주의 1 · 위험 0)\\n\\n- [x] ✅ **통과** 필수 서류 — 참가 신청서 — 첨부됨: 참가 신청서(양식 1)\\n- [x] ✅ **통과** 필수 서류 — 기획서 — 첨부됨: 기획서\\n- [x] ✅ **통과** 필수 서류 — 개인정보 수집·이용 동의서 — 첨부됨: 개인정보 수집·이용 동의서(양식 2)\\n- [x] ✅ **통과** 선택 서류 — 참고 자료 — 선택 서류(미첨부 가능)\\n- [x] ✅ **통과** 분량 — 기획서 — 현재 10쪽\\n  - 근거: drafts/A_draft_v2.txt 1쪽 「빗물지도: 동네 침수 위험을 미리 알려주는 공공데이터 앱 — 기획서」\\n  - 근거: drafts/A_draft_v2.txt 10쪽 「6. 기대 효과」\\n- [x] ✅ **통과** 파일 용량 — 20MB 이하 — 현재 14.0MB\\n- [x] ✅ **통과** 제출 형식 — PDF — 현재 PDF\\n- [x] ✅ **통과** 파일명 규칙 — 팀명_작품명_기획서.pdf — 현재 파일명 '물결_빗물지도_기획서.pdf'는 규칙과 일치합니다.\\n- [x] ✅ **통과** 블라인드 — 본문 성명·소속·학교 노출 금지 — 발견되지 않음\\n- [x] ✅ **통과** 블라인드 — 파일명에 성명·소속·학교 노출 금지 — 파일명에 성명·소속·학교가 포함되지 않음\\n- [x] ✅ **통과** 개인정보 — 연락처 노출 금지 — 발견되지 않음\\n- [x]…(+306자)",
       "ms": 0
     },
     {
       "agent": "orchestrator",
       "name": "write_deliverable",
       "args": {
+        "title": "2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf",
         "kind": "checklist",
-        "title": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf",
-        "markdown": "## 제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\n판정: ⚠️ 주의 (통과 11 · 주의 1 · 위험 0)\n\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 1) — 첨부됨: 참가 신청서(양식 1)\n  - 근거: notices/A_greendata_2026.txt 2쪽 「- 참가 신청서(양식 1) [필수]」\n- [x] ✅ **통과** 필수 서류 — 기획서 — 첨부됨: 기획서\n  - 근거: notices/A_greendata_2026.txt 2쪽 「- 기획서 [필수]」\n- [x] ✅ **통과** 필수 서류 — 개인정보 수집·이용 동의서(양식 2) — 첨부됨: 개인정보 수집·이용 동의서(양식 2)\n  - 근거: notices/A_greendata_2026.txt 2쪽 「- 개인정보 수집·이용 동의서(양식 2) [필수]」\n- [x] ✅ **통과** 선택 서류 — 참고 자료(데이터 출처 목록 등) — 첨부됨: 참고 자료(데이터 출처 목록 등)\n  - 근거: notices/A_greendata_2026.txt 2쪽 「- 참고 자료(데이터 출처 목록 등) [선택]」\n- [x] ✅ **통과** 분량 — 기획서 10쪽 이내 — 현재 10쪽\n  - 근거: notices/A_greendata_2026.txt 2쪽 「분량: 기획서 A4 10쪽 이내 (표지·목차 포함)」\n- [x] ✅ **통과** 파일 용량 — 20MB 이하 — 현재 14.0MB\n  - 근거: notices/A_greendata_2026.txt 2쪽 「파일 용량: 파일당 20MB 이하」\n- [x] ✅ **통과** 제출 형식 — PDF — 현재 PDF (물결_빗물지도_기획서.pdf)\n  - 근거: notices/A_greendata_2026.txt 2쪽 「제출 형식: PDF」\n- [x] ✅ **통과** 파일명 규칙 — 팀명_작품명_기획서.pdf — 현재 「물결_빗물지도_기획서.pdf」\n  - 근거: notices/A_greendata_2026.txt 2쪽 「파일명 규칙: 팀명_작품명_기획서.pdf」\n- [x] ✅ **통과** 블라인드 — 본문에 성명·소속·학교 노출 금지 — 발견되지 않음\n  - 근거: notices/A_greendata_2026.txt 2쪽 「블라인드 심사: 기획서 본문·파일명·파일 속성에 성명, 소속, 학교를 기재할 경우 감점 또는 실격 처리합니다.」\n- [x] ✅ **통과** 블라인드 — 파일명에 성명·소속·학교 노출 금지 — 파일명에 개인 식별 정보 없음\n  - 근거: notices/A_greendata_2026.txt 2쪽 「블라인드 심사: 기획서 본문·파일명·파일 속성에 성명, 소속, 학교를 기재할 경우 감점 또는 실격 처리합니다.」\n- [x] ✅ **통과** 제출처 확인 — 누리집 업로드: https://greendata-contest.example.org/submit\n  - 근거: notices/A_greendata_2026.txt 2쪽 「제출 방법: 공모전 누리집(https://greendata-contest.example.org/submit) 온라인 접수」\n- [ ] ⚠️ **주의** 마감 여유 — 마감 2027-01-15 18:00 · D-25 · 내 목표일 2027-01-12(마감 3일 전) · 일정 충돌: 학회 포스터 발표 — 대전(가상) 2027-01-13~2027-01-14\n  - 근거: notices/A_greendata_2026.txt 1쪽 「접수 마감: 2027년 1월 15일(금) 18:00」",
         "evidence": [
           {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 2,
-            "quote": "- 참가 신청서(양식 1) [필수]"
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 3,
-            "quote": "- 기획서 [필수]"
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 4,
-            "quote": "- 개인정보 수집·이용 동의서(양식 2) [필수]"
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 5,
-            "quote": "- 참고 자료(데이터 출처 목록 등) [선택]"
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 8,
-            "quote": "분량: 기획서 A4 10쪽 이내 (표지·목차 포함)"
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 10,
-            "quote": "파일 용량: 파일당 20MB 이하"
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 9,
-            "quote": "제출 형식: PDF"
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 11,
-            "quote": "파일명 규칙: 팀명_작품명_기획서.pdf"
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 13,
-            "quote": "블라인드 심사: 기획서 본문·파일명·파일 속성에 성명, 소속, 학교를 기재할 경우 감점 또는 실격 처리합니다."
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 13,
-            "quote": "블라인드 심사: 기획서 본문·파일명·파일 속성에 성명, 소속, 학교를 기재할 경우 감점 또는 실격 처리합니다."
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
-            "page": 2,
-            "line": 12,
-            "quote": "제출 방법: 공모전 누리집(https://greendata-contest.example.org/submit) 온라인 접수"
-          },
-          {
-            "doc": "notices/A_greendata_2026.txt",
+            "quote": "빗물지도: 동네 침수 위험을 미리 알려주는 공공데이터 앱 — 기획서",
             "page": 1,
-            "line": 11,
-            "quote": "접수 마감: 2027년 1월 15일(금) 18:00"
+            "doc": "drafts/A_draft_v2.txt",
+            "line": 1
+          },
+          {
+            "doc": "drafts/A_draft_v2.txt",
+            "quote": "6. 기대 효과",
+            "line": 1,
+            "page": 10
           }
-        ]
+        ],
+        "markdown": "## 제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\n판정: ⚠️ 주의 (통과 13 · 주의 1 · 위험 0)\n\n- [x] ✅ **통과** 필수 서류 — 참가 신청서 — 첨부됨: 참가 신청서(양식 1)\n- [x] ✅ **통과** 필수 서류 — 기획서 — 첨부됨: 기획서\n- [x] ✅ **통과** 필수 서류 — 개인정보 수집·이용 동의서 — 첨부됨: 개인정보 수집·이용 동의서(양식 2)\n- [x] ✅ **통과** 선택 서류 — 참고 자료 — 선택 서류(미첨부 가능)\n- [x] ✅ **통과** 분량 — 기획서 — 현재 10쪽\n  - 근거: drafts/A_draft_v2.txt 1쪽 「빗물지도: 동네 침수 위험을 미리 알려주는 공공데이터 앱 — 기획서」\n  - 근거: drafts/A_draft_v2.txt 10쪽 「6. 기대 효과」\n- [x] ✅ **통과** 파일 용량 — 20MB 이하 — 현재 14.0MB\n- [x] ✅ **통과** 제출 형식 — PDF — 현재 PDF\n- [x] ✅ **통과** 파일명 규칙 — 팀명_작품명_기획서.pdf — 현재 파일명 '물결_빗물지도_기획서.pdf'는 규칙과 일치합니다.\n- [x] ✅ **통과** 블라인드 — 본문 성명·소속·학교 노출 금지 — 발견되지 않음\n- [x] ✅ **통과** 블라인드 — 파일명에 성명·소속·학교 노출 금지 — 파일명에 성명·소속·학교가 포함되지 않음\n- [x] ✅ **통과** 개인정보 — 연락처 노출 금지 — 발견되지 않음\n- [x] ✅ **통과** 양식 버전 — 첨부 신청서 양식: v1\n- [x] ✅ **통과** 제출처 — 누리집 업로드: https://greendata-contest.example.org/submit\n- [ ] ⚠️ **주의** 마감 여유 — 마감 2027-01-15 18:00 · D-25 · 내 목표일 2027-01-12 (마감 3일 전) · 일정 충돌: 학회 포스터 발표 — 대전(가상) 2027-01-13~2027-01-14"
       },
       "result_preview": "{\"ok\": true, \"kind\": \"checklist\"}",
       "ms": 0
@@ -759,102 +708,50 @@
       "args": {
         "notice_id": "HB-2026-031"
       },
-      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}], \"requirements\": {\"notice_id\": \"HB-2026-031\", \"title\": \"2026 그린데이터 아이디어 공모전 공고\", \"fields\": {\"deadline\": {\"value\": \"2027-01-15T18:00:00+09:00\", \"evidence\": {\"doc\": \"notices/A_greenda…(+2126자)",
-      "ms": 0
-    },
-    {
-      "agent": "orchestrator",
-      "name": "write_todos",
-      "args": {
-        "todos": [
-          {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
-          },
-          {
-            "content": "체크리스트 저장",
-            "status": "completed"
-          },
-          {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "in_progress"
-          },
-          {
-            "content": "결과 기록",
-            "status": "pending"
-          }
-        ]
-      },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'completed'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'in_progress'}, {'content': '결과 기록', 'status': 'pending'}]",
-      "ms": 0
+      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}], \"requirements\": {\"notice_id\": \"HB-2026-031\", \"title\": \"2026 그린데이터 아이디어 공모전 공고\", \"fields\": {\"blind\": {\"value\": {\"forbidden\": [\"성명\", \"소속\", \"학교\"], \"filename_too\": true}, \"evidence\": {…(+2124자)",
+      "ms": 1
     },
     {
       "agent": "orchestrator",
       "name": "send_submission",
       "args": {
-        "notice_id": "HB-2026-031",
-        "channel": "portal",
-        "destination": "https://greendata-contest.example.org/submit",
         "files": [
           "물결_빗물지도_기획서.pdf"
         ],
-        "summary": "판정 주의 (위험 0 · 주의 1 · 통과 11). 권고: 제출 가능(주의 1건 확인)"
+        "destination": "https://greendata-contest.example.org/submit",
+        "notice_id": "HB-2026-031",
+        "channel": "portal",
+        "summary": "판정 주의 (위험 0 · 주의 1 · 통과 13). 권고: 제출 가능(주의 1건 확인)"
       },
       "result_preview": "{\"ok\": true, \"sent\": true, \"transport\": \"simulated-outbox\", \"destination\": \"https://greendata-contest.example.org/submit\"}",
       "ms": 0
     },
     {
       "agent": "orchestrator",
-      "name": "write_todos",
-      "args": {
-        "todos": [
-          {
-            "content": "초안 검수자: 제출 직전 재점검",
-            "status": "completed"
-          },
-          {
-            "content": "체크리스트 저장",
-            "status": "completed"
-          },
-          {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "completed"
-          },
-          {
-            "content": "결과 기록",
-            "status": "in_progress"
-          }
-        ]
-      },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'completed'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'completed'}, {'content': '결과 기록', 'status': 'in_progress'}]",
-      "ms": 0
-    },
-    {
-      "agent": "orchestrator",
       "name": "write_schedule",
       "args": {
-        "highlight_changes": {},
         "status_updates": {
           "HB-2026-031": "제출 완료(승인됨)"
-        }
+        },
+        "highlight_changes": {}
       },
       "result_preview": "{\"ok\": true, \"rows\": 3}",
-      "ms": 3
+      "ms": 2
     },
     {
       "agent": "orchestrator",
       "name": "write_log",
       "args": {
-        "decision": "approved_executed",
-        "reason": "사용자가 [승인] → https://greendata-contest.example.org/submit로 제출 실행(데모: outbox 기록).",
         "evidence": [
           {
             "doc": "notices/A_greendata_2026.txt",
             "page": 2,
-            "line": 12,
-            "quote": "제출 방법: 공모전 누리집(https://greendata-contest.example.org/submit) 온라인 접수"
+            "quote": "제출 방법: 공모전 누리집(https://greendata-contest.example.org/submit) 온라인 접수",
+            "line": 10
           }
-        ]
+        ],
+        "reason": "사용자가 [승인] → https://greendata-contest.example.org/submit로 제출 실행(데모: outbox 기록).",
+        "decision": "approved_executed"
       },
       "result_preview": "{\"ok\": true}",
       "ms": 0
@@ -865,24 +762,24 @@
       "args": {
         "todos": [
           {
-            "content": "초안 검수자: 제출 직전 재점검",
+            "status": "completed",
+            "content": "초안 검수자: 제출 직전 재점검"
+          },
+          {
+            "status": "completed",
+            "content": "체크리스트 저장"
+          },
+          {
+            "content": "승인 카드로 제출 요청",
             "status": "completed"
           },
           {
-            "content": "체크리스트 저장",
-            "status": "completed"
-          },
-          {
-            "content": "승인 카드로 제출 요청(승인 전 실행 금지)",
-            "status": "completed"
-          },
-          {
-            "content": "결과 기록",
-            "status": "completed"
+            "status": "completed",
+            "content": "결과 기록"
           }
         ]
       },
-      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'completed'}, {'content': '승인 카드로 제출 요청(승인 전 실행 금지)', 'status': 'completed'}, {'content': '결과 기록', 'status': 'completed'}]",
+      "result_preview": "Updated todo list to [{'content': '초안 검수자: 제출 직전 재점검', 'status': 'completed'}, {'content': '체크리스트 저장', 'status': 'completed'}, {'content': '승인 카드로 제출 요청', 'status': 'completed'}, {'content': '결과 기록', 'status': 'completed'}]",
       "ms": 0
     }
   ],
@@ -897,12 +794,12 @@
   ],
   "outputs": {
     "checklist": {
-      "title": "제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf",
-      "markdown": "## 제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\n판정: ⚠️ 주의 (통과 11 · 주의 1 · 위험 0)\n\n- [x] ✅ **통과** 필수 서류 — 참가 신청서(양식 1) — 첨부됨: 참가 신청서(양식 1)\n  - 근거: notices/A_greendata_2026.txt 2쪽 「- 참가 신청서(양식 1) [필수]」\n- [x] ✅ **통과** 필수 서류 — 기획서 — 첨부됨: 기획서\n  - 근거: notices/A_greendata_2026.txt 2쪽 「- 기획서 [필수]」\n- [x] ✅ **통과** 필수 서류 — 개인정보 수집·이용 동의서(양식 2) — 첨부됨: 개인정보 수집·이용 동의서(양식 2)\n  - 근거: notices/A_greendata_2026.txt 2쪽 「- 개인정보 수집·이용 동의서(양식 2) [필수]」\n- [x] ✅ **통과** 선택 서류 — 참고 자료(데이터 출처 목록 등) — 첨부됨: 참고 자료(데이터 출처 목록 등)\n  - 근거: notices/A_greendata_2026.txt 2쪽 「- 참고 자료(데이터 출처 목록 등) [선택]」\n- [x] ✅ **통과** 분량 — 기획서 10쪽 이내 — 현재 10쪽\n  - 근거: notices/A_greendata_2026.txt 2쪽 「분량: 기획서 A4 10쪽 이내 (표지·목차 포함)」\n- [x] ✅ **통과** 파일 용량 — 20MB 이하 — 현재 14.0MB\n  - 근거: notices/A_greendata_2026.txt 2쪽 「파일 용량: 파일당 20MB 이하」\n- [x] ✅ **통과** 제출 형식 — PDF — 현재 PDF (물결_빗물지도_기획서.pdf)\n  - 근거: notices/A_greendata_2026.txt 2쪽 「제출 형식: PDF」\n- [x] ✅ **통과** 파일명 규칙 — 팀명_작품명_기획서.pdf — 현재 「물결_빗물지도_기획서.pdf」\n  - 근거: notices/A_greendata_2026.txt 2쪽 「파일명 규칙: 팀명_작품명_기획서.pdf」\n- [x] ✅ **통과** 블라인드 — 본문에 성명·소속·학교 노출 금지 — 발견되지 않음\n  - 근거: notices/A_greendata_2026.txt 2쪽 「블라인드 심사: 기획서 본문·파일명·파일 속성에 성명, 소속, 학교를 기재할 경우 감점 또는 실격 처리합니다.」\n- [x] ✅ **통과** 블라인드 — 파일명에 성명·소속·학교 노출 금지 — 파일명에 개인 식별 정보 없음\n  - 근거: notices/A_greendata_2026.txt 2쪽 「블라인드 심사: 기획서 본문·파일명·파일 속성에 성명, 소속, 학교를 기재할 경우 감점 또는 실격 처리합니다.」\n- [x] ✅ **통과** 제출처 확인 — 누리집 업로드: https://greendata-contest.example.org/submit\n  - 근거: notices/A_greendata_2026.txt 2쪽 「제출 방법: 공모전 누리집(https://greendata-contest.example.org/submit) 온라인 접수」\n- [ ] ⚠️ **주의** 마감 여유 — 마감 2027-01-15 18:00 · D-25 · 내 목표일 2027-01-12(마감 3일 전) · 일정 충돌: 학회 포스터 발표 — 대전(가상) 2027-01-13~2027-01-14\n  - 근거: notices/A_greendata_2026.txt 1쪽 「접수 마감: 2027년 1월 15일(금) 18:00」"
+      "title": "2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf",
+      "markdown": "## 제출 전 체크리스트 — 2026 그린데이터 아이디어 공모전 / 물결_빗물지도_기획서.pdf\n판정: ⚠️ 주의 (통과 13 · 주의 1 · 위험 0)\n\n- [x] ✅ **통과** 필수 서류 — 참가 신청서 — 첨부됨: 참가 신청서(양식 1)\n- [x] ✅ **통과** 필수 서류 — 기획서 — 첨부됨: 기획서\n- [x] ✅ **통과** 필수 서류 — 개인정보 수집·이용 동의서 — 첨부됨: 개인정보 수집·이용 동의서(양식 2)\n- [x] ✅ **통과** 선택 서류 — 참고 자료 — 선택 서류(미첨부 가능)\n- [x] ✅ **통과** 분량 — 기획서 — 현재 10쪽\n  - 근거: drafts/A_draft_v2.txt 1쪽 「빗물지도: 동네 침수 위험을 미리 알려주는 공공데이터 앱 — 기획서」\n  - 근거: drafts/A_draft_v2.txt 10쪽 「6. 기대 효과」\n- [x] ✅ **통과** 파일 용량 — 20MB 이하 — 현재 14.0MB\n- [x] ✅ **통과** 제출 형식 — PDF — 현재 PDF\n- [x] ✅ **통과** 파일명 규칙 — 팀명_작품명_기획서.pdf — 현재 파일명 '물결_빗물지도_기획서.pdf'는 규칙과 일치합니다.\n- [x] ✅ **통과** 블라인드 — 본문 성명·소속·학교 노출 금지 — 발견되지 않음\n- [x] ✅ **통과** 블라인드 — 파일명에 성명·소속·학교 노출 금지 — 파일명에 성명·소속·학교가 포함되지 않음\n- [x] ✅ **통과** 개인정보 — 연락처 노출 금지 — 발견되지 않음\n- [x] ✅ **통과** 양식 버전 — 첨부 신청서 양식: v1\n- [x] ✅ **통과** 제출처 — 누리집 업로드: https://greendata-contest.example.org/submit\n- [ ] ⚠️ **주의** 마감 여유 — 마감 2027-01-15 18:00 · D-25 · 내 목표일 2027-01-12 (마감 3일 전) · 일정 충돌: 학회 포스터 발표 — 대전(가상) 2027-01-13~2027-01-14"
     },
     "schedule": {
       "title": "마감·제출 일정표",
-      "markdown": "## 마감·제출 일정표\n\n| 공모전 | 마감 | 내 목표일 | D-day | 상태 | 이번 변경 |\n|---|---|---|---|---|---|\n| 제5회 누리 앱 개발 챌린지 | 2027-01-04 23:59 | 2027-01-01 ⚠️ 가족 여행(가상) | D-14 | 제출 거절됨(미전송) | — |\n| 2026 그린데이터 아이디어 공모전 | 2027-01-15 18:00 | 2027-01-12 ⚠️ 학회 포스터 발표 — 대전(가상) | D-25 | 제출 완료(승인됨) | — |\n| 제3회 별빛 과학 영상 공모전 | 2027-01-22 17:00 | 2027-01-19 | D-32 | 준비 중 | — |",
+      "markdown": "## 마감·제출 일정표\n\n| 공모전 | 마감 | 내 목표일 | D-day | 상태 | 이번 변경 |\n|---|---|---|---|---|---|\n| 제5회 누리 앱 개발 챌린지 | 2027-01-04 23:59 | 2027-01-01 ⚠️ 가족 여행(가상) | D-14 | 제출 거절됨(미전송) | — |\n| 2026 그린데이터 아이디어 공모전 | 2027-01-15 18:00 | 2027-01-12 ⚠️ 학회 포스터 발표 — 대전(가상) | D-25 | 초안 점검: 위험 6 · 주의 1 | — |\n| 제3회 별빛 과학 영상 공모전 | 2027-01-22 17:00 | 2027-01-19 | D-32 | 준비 중 | — |",
       "rows": [
         {
           "notice_id": "NURI-2026-005",
@@ -925,7 +822,7 @@
           "conflicts": [
             "학회 포스터 발표 — 대전(가상)"
           ],
-          "status": "제출 완료(승인됨)",
+          "status": "초안 점검: 위험 6 · 주의 1",
           "changes": []
         },
         {
@@ -944,15 +841,15 @@
   "approval": {
     "tool": "send_submission",
     "args": {
-      "notice_id": "HB-2026-031",
-      "channel": "portal",
-      "destination": "https://greendata-contest.example.org/submit",
       "files": [
         "물결_빗물지도_기획서.pdf"
       ],
-      "summary": "판정 주의 (위험 0 · 주의 1 · 통과 11). 권고: 제출 가능(주의 1건 확인)"
+      "destination": "https://greendata-contest.example.org/submit",
+      "notice_id": "HB-2026-031",
+      "channel": "portal",
+      "summary": "판정 주의 (위험 0 · 주의 1 · 통과 13). 권고: 제출 가능(주의 1건 확인)"
     },
-    "description": "Tool execution requires approval\n\nTool: send_submission\nArgs: {'notice_id': 'HB-2026-031', 'channel': 'portal', 'destination': 'https://greendata-contest.example.org/submit', 'files': ['물결_빗물지도_기획서.pdf'], 'summary': '판정 주의 (위험 0 · 주의 1 · 통과 11). 권고: 제출 가능(주의 1건 확인)'}",
+    "description": "Tool execution requires approval\n\nTool: send_submission\nArgs: {'files': ['물결_빗물지도_기획서.pdf'], 'destination': 'https://greendata-contest.example.org/submit', 'notice_id': 'HB-2026-031', 'channel': 'portal', 'summary': '판정 주의 (위험 0 · 주의 1 · 통과 13). 권고: 제출 가능(주의 1건 확인)'}",
     "allowed": [
       "approve",
       "reject",
@@ -972,7 +869,7 @@
       "files": [
         "물결_빗물지도_기획서.pdf"
       ],
-      "summary": "판정 주의 (위험 0 · 주의 1 · 통과 11). 권고: 제출 가능(주의 1건 확인)",
+      "summary": "판정 주의 (위험 0 · 주의 1 · 통과 13). 권고: 제출 가능(주의 1건 확인)",
       "executed_at": "2026-12-21T23:00:00+09:00",
       "transport": "simulated-outbox"
     }
@@ -980,7 +877,7 @@
   "final": {
     "decision": "approved_executed",
     "reason": "사용자가 [승인] → https://greendata-contest.example.org/submit로 제출 실행(데모: outbox 기록).",
-    "message": "사용자가 [승인] → https://greendata-contest.example.org/submit로 제출 실행(데모: outbox 기록)."
+    "message": "## 그린데이터 기획서 v2 제출 완료 안내\n\n- **공고명:** 2026 그린데이터 아이디어 공모전 (`HB-2026-031`)\n- **제출 파일:** `물결_빗물지도_기획서.pdf` (용량: 14.0MB, 분량: 10쪽)\n- **최종 점검 결과:** ⚠️ 주의 1건 (마감일 및 학회 일정 충돌 주의), 위험 0건, 통과 13건\n- **조치 결과:** 사용자의 [승인]에 따라 포털 주소(`https://greendata-contest.example.org/submit`)로 제출이 완료되었습니다. (데모 아웃박스 기록 완료)"
   },
   "state_before": {
     "status": {

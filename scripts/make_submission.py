@@ -38,6 +38,20 @@ dur = float(probe["format"]["duration"])
 assert 150 <= dur <= 179, dur
 
 records = sorted((ROOT / "records").glob("*.json"))
+recs = [json.loads(p.read_text(encoding="utf-8")) for p in records]
+usage = {"calls": sum(r.get("llm_usage", {}).get("calls", 0) for r in recs),
+         "prompt_tokens": sum(r.get("llm_usage", {}).get("prompt_tokens", 0) for r in recs),
+         "completion_tokens": sum(r.get("llm_usage", {}).get("completion_tokens", 0) for r in recs),
+         "total_tokens": sum(r.get("llm_usage", {}).get("total_tokens", 0) for r in recs)}
+first_mode = recs[0]["mode"] if recs else {}
+if first_mode.get("llm_called"):
+    execution_mode = {"engine": first_mode.get("engine", "llm"), "llm_called": True, "model": first_mode.get("model"),
+                      "base_url": first_mode.get("base_url"), "calls": usage["calls"], "total_tokens": usage["total_tokens"],
+                      "prompt_tokens": usage["prompt_tokens"], "completion_tokens": usage["completion_tokens"],
+                      "note": "실제 LLM(Google AI Studio Gemini API 무료 등급, OpenAI 호환 엔드포인트)이 Deep Agents 도구 호출과 판단을 수행. 모든 기록에 llm_called: true 및 llm_usage(호출별 모델명·토큰·응답 시간) 포함. API 키가 없으면 같은 그래프가 규칙 정책 모델(RulePolicyModel)로 돌아감."}
+else:
+    execution_mode = {"engine": "rule-policy", "llm_called": False,
+                      "note": "deepagents 그래프·서브에이전트·도구·승인 인터럽트는 실제 실행, LLM 판단 자리는 결정적 규칙 엔진 정책(모델 호출 없음)."}
 sub = {
     "title": "서류지기 — 공모전·제출 서류 관리 개인 비서 (LangChain Deep Agents)",
     "team": {"name": "이범용", "members": 1},
@@ -50,9 +64,7 @@ sub = {
     "commit_url": f"https://github.com/138707805/contest-doc-agent/tree/{commit}",
     "commit_note": "commit은 코드·데이터·기록·데모 영상·배포 화면이 고정된 커밋. 이 해시를 담는 설명서 PDF·submission.json·제출용 ZIP(소스 포함)은 바로 다음 커밋에서 갱신됨",
     "demo_url": "https://contest-doc-agent.pages.dev",
-    "execution_mode": {"engine": "rule-policy", "llm_called": False,
-                       "note": "deepagents 그래프·서브에이전트·도구·승인 인터럽트는 실제 실행, LLM 판단 자리는 결정적 규칙 엔진 정책(모델 호출 없음). "
-                               "OPENAI_API_KEY 설정 시 OpenAI 호환 LLM 코드 경로 있음(미검증)."},
+    "execution_mode": execution_mode,
     "documents": {
         "description_pdf": {"path": "docs/description.pdf", "pages": pages},
         "demo_video": {"path": "docs/demo.mp4", "duration_sec": round(dur, 1), "size_bytes": int(probe["format"]["size"]),

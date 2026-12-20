@@ -2,22 +2,33 @@
   "case_id": "c4",
   "title": "재안내 공지 도착 — 별빛 과학 영상 공모전(실제 변경 없음)",
   "mode": {
-    "engine": "rule-policy",
-    "provider": "none",
-    "model": "RulePolicyModel(결정적 규칙 엔진)",
-    "base_url": null,
-    "llm_called": false,
-    "note": "모델 API 호출 없음. deepagents 그래프·도구·서브에이전트·승인 인터럽트는 실제로 실행되고, LLM이 내릴 판단 자리를 규칙 엔진(agents/rules.py)의 결정적 절차가 대신했다.",
+    "engine": "llm",
+    "provider": "openai-compatible",
+    "model": "gemini-3.5-flash-lite",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "llm_called": true,
+    "note": "OpenAI 호환 Chat Completions API로 실제 LLM을 호출했다. 계획·도구 선택·요구사항 추출·변경 판별·초안 점검·문의 초안을 모델이 판단했고, 호출별 모델명·토큰 사용량은 records의 llm_usage에 기록했다. 일정표·체크리스트 서식과 저장소 저장은 결정적 보조 도구(write_schedule, format_checklist 등)가 맡는다.",
     "framework": "deepagents 0.7.53 / langchain 1.7.0 / langgraph 1.3.5",
-    "label": "Deep Agents 그래프 실행 + 규칙 엔진 정책(모델 호출 없음)"
+    "label": "Deep Agents + 실제 LLM(gemini-3.5-flash-lite) 판단"
   },
   "langsmith": {
     "enabled": false,
     "note": "LangSmith 키 없음 — 앱 내 trace(records/*.json)만 기록"
   },
+  "llm_usage": {
+    "called": true,
+    "calls": 10,
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "prompt_tokens": 62906,
+    "completion_tokens": 1783,
+    "total_tokens": 64689,
+    "latency_ms": 40039
+  },
   "run": {
-    "started_at": "2026-12-20T18:03:33+09:00",
-    "duration_ms": 128
+    "started_at": "2026-12-21T07:14:11+09:00",
+    "duration_ms": 40166
   },
   "input": {
     "event": {
@@ -66,7 +77,7 @@
       },
       {
         "content": "판단 기록",
-        "status": "pending"
+        "status": "in_progress"
       }
     ],
     "subagents_used": [
@@ -75,18 +86,18 @@
     "steps": [
       {
         "i": 1,
-        "t_ms": 55,
+        "t_ms": 3148,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "공고 파일 이벤트([재안내] 제3회 별빛 과학 영상 공모전 접수 일정). 새 공고·정정·중복 여부를 원문으로 판별하는 계획을 세운다.",
+        "summary": "",
         "next_tools": [
           "write_todos"
         ]
       },
       {
         "i": 2,
-        "t_ms": 57,
+        "t_ms": 3152,
         "agent": "orchestrator",
         "type": "plan",
         "name": "write_todos",
@@ -97,8 +108,8 @@
             "status": "in_progress"
           },
           {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "pending"
+            "status": "pending",
+            "content": "처리 이력과 대조(중복 판별)"
           },
           {
             "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
@@ -120,18 +131,18 @@
       },
       {
         "i": 3,
-        "t_ms": 62,
+        "t_ms": 7720,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "판단 전에 원문부터 읽는다.",
+        "summary": "",
         "next_tools": [
           "read_document"
         ]
       },
       {
         "i": 4,
-        "t_ms": 65,
+        "t_ms": 7724,
         "agent": "orchestrator",
         "type": "tool",
         "name": "read_document",
@@ -139,217 +150,127 @@
       },
       {
         "i": 5,
-        "t_ms": 69,
+        "t_ms": 11807,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "원문 1쪽 확인. 정규화 해시 7e430f9fa999a1b9.",
-        "next_tools": [
-          "write_todos"
-        ]
-      },
-      {
-        "i": 6,
-        "t_ms": 71,
-        "agent": "orchestrator",
-        "type": "plan",
-        "name": "write_todos",
-        "summary": "계획 6단계",
-        "todos": [
-          {
-            "content": "원문 읽기",
-            "status": "completed"
-          },
-          {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "in_progress"
-          },
-          {
-            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
-            "status": "pending"
-          },
-          {
-            "content": "실제 변경만 저장소·일정표에 반영",
-            "status": "pending"
-          },
-          {
-            "content": "체크리스트·문의 초안 작성",
-            "status": "pending"
-          },
-          {
-            "content": "판단 기록",
-            "status": "pending"
-          }
-        ]
-      },
-      {
-        "i": 7,
-        "t_ms": 75,
-        "agent": "orchestrator",
-        "type": "model",
-        "name": "판단",
-        "summary": "이미 처리한 공지인지 처리 이력의 해시와 대조한다.",
+        "summary": "",
         "next_tools": [
           "read_requirements"
         ]
       },
       {
-        "i": 8,
-        "t_ms": 77,
+        "i": 6,
+        "t_ms": 11811,
         "agent": "orchestrator",
         "type": "tool",
         "name": "read_requirements",
-        "summary": "{}"
+        "summary": "{\"notice_id\": \"\"}"
       },
       {
-        "i": 9,
-        "t_ms": 81,
+        "i": 7,
+        "t_ms": 14656,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "처리 이력에 없는 본문. 공고 분석가에게 요구사항 추출과 이전 상태 비교를 맡긴다.",
-        "next_tools": [
-          "write_todos"
-        ]
-      },
-      {
-        "i": 10,
-        "t_ms": 83,
-        "agent": "orchestrator",
-        "type": "plan",
-        "name": "write_todos",
-        "summary": "계획 6단계",
-        "todos": [
-          {
-            "content": "원문 읽기",
-            "status": "completed"
-          },
-          {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "completed"
-          },
-          {
-            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
-            "status": "in_progress"
-          },
-          {
-            "content": "실제 변경만 저장소·일정표에 반영",
-            "status": "pending"
-          },
-          {
-            "content": "체크리스트·문의 초안 작성",
-            "status": "pending"
-          },
-          {
-            "content": "판단 기록",
-            "status": "pending"
-          }
-        ]
-      },
-      {
-        "i": 11,
-        "t_ms": 87,
-        "agent": "orchestrator",
-        "type": "model",
-        "name": "판단",
-        "summary": "공고 분석가 호출",
+        "summary": "",
         "next_tools": [
           "task"
         ]
       },
       {
-        "i": 12,
-        "t_ms": 88,
+        "i": 8,
+        "t_ms": 14659,
         "agent": "orchestrator",
         "type": "subagent_start",
         "name": "notice-analyst",
-        "summary": "공고 원문을 읽고 요구사항(마감·서류·분량·용량·파일명·블라인드·형식·제출처)을 근거와 함께 추출한 뒤, 저장소의 이전 상태와 비교해 실제로 바뀐 항목만 골라라.\n```json\n{\"path\": \"notices/C_starlight_reannounce.txt\"}\n```"
+        "summary": "공고 원문을 읽고 요구사항(마감·서류·분량·용량·파일명·블라인드·형식·제출처)을 근거와 함께 추출한 뒤, 저장소의 이전 상태와 비교해 실제로 바뀐 항목만 골라라.\\n```json\\n{\\\"path\\\": \\\"notices/C_starlight_reannounce.txt\\\"}\\n```"
       },
       {
-        "i": 13,
-        "t_ms": 96,
+        "i": 9,
+        "t_ms": 18584,
         "agent": "notice-analyst",
         "type": "model",
         "name": "판단",
-        "summary": "공고 원문을 쪽 단위로 읽는다.",
+        "summary": "",
         "next_tools": [
           "read_document"
         ]
       },
       {
-        "i": 14,
-        "t_ms": 98,
+        "i": 10,
+        "t_ms": 18587,
         "agent": "notice-analyst",
         "type": "tool",
         "name": "read_document",
         "summary": "{\"path\": \"notices/C_starlight_reannounce.txt\"}"
       },
       {
-        "i": 15,
-        "t_ms": 103,
+        "i": 11,
+        "t_ms": 22687,
         "agent": "notice-analyst",
         "type": "model",
         "name": "판단",
-        "summary": "공고번호 SB-2026-012의 이전 상태를 읽어 비교한다.",
+        "summary": "",
         "next_tools": [
           "read_requirements"
         ]
       },
       {
-        "i": 16,
-        "t_ms": 105,
+        "i": 12,
+        "t_ms": 22691,
         "agent": "notice-analyst",
         "type": "tool",
         "name": "read_requirements",
         "summary": "{\"notice_id\": \"SB-2026-012\"}"
       },
       {
-        "i": 17,
-        "t_ms": 108,
+        "i": 13,
+        "t_ms": 28495,
         "agent": "notice-analyst",
         "type": "final",
         "name": "최종 응답",
-        "summary": "{\"notice_id\": \"SB-2026-012\", \"kind\": \"reannounce\", \"kind_ko\": \"재안내\", \"is_new\": false, \"changes\": [], \"unchanged\": [{\"field\": \"deadline\", \"label\": \"접수 마감\", \"value\": \"2027-01-22T17:00:00+09:00\", \"evidence\": {\"doc\": \"notices/C_starlight_reannounce.txt\", \"page\": 1, \"line\": 7, \"quote\": \"접수 마감: 2027년 1월 22일(금) 17:00\"}}, {\"field\": \"size_limit_mb\", \"label\": \"파일 용량\", \"value\": 500, \"evidence\": {\"doc\": \"notices/C_starlight_reannounce.txt\", \"page\": 1, \"line\": 8, \"quote\": \"파일 용량: 파일당 500MB 이하\"}}, {\"field\": \"destination\", \"label\": \"제출처\", \"value\": {\"channel\": \"portal\", \"address\": \"https://starlight-film.exam…(+1963자)",
+        "summary": "{\"notice_id\":\"SB-2026-012\",\"title\":\"제3회 별빛 과학 영상 공모전 — 접수 일정 안내\",\"kind\":\"reannounce\",\"kind_ko\":\"재안내\",\"is_new\":false,\"changes\":[],\"unchanged\":[{\"field\":\"deadline\",\"label\":\"접수 마감\",\"value\":\"2027-01-22T17:00:00+09:00\",\"evidence\":{\"doc\":\"notices/C_starlight_reannounce.txt\",\"page\":1,\"line\":7,\"quote\":\"접수 마감: 2027년 1월 22일(금) 17:00\"}},{\"field\":\"size_limit_mb\",\"label\":\"파일 용량\",\"value\":500,\"evidence\":{\"doc\":\"notices/C_starlight_reannounce.txt\",\"page\":1,\"line\":8,\"quote\":\"파일 용량: 파일당 500MB 이하\"}},{\"field\":\"destination\",\"label\":\"제출 방법/제출처\",\"value\":{\"channel\":\"portal\",\"address\":\"https://starlight-film.example.o…(+2086자)",
         "next_tools": []
       },
       {
-        "i": 18,
-        "t_ms": 110,
+        "i": 14,
+        "t_ms": 28497,
         "agent": "orchestrator",
         "type": "subagent_end",
         "name": "notice-analyst",
-        "summary": "{\"notice_id\": \"SB-2026-012\", \"kind\": \"reannounce\", \"kind_ko\": \"재안내\", \"is_new\": false, \"changes\": [], \"unchanged\": [{\"field\": \"deadline\", \"label\": \"접수 마감\", \"value\": \"2027-01-22T17:00:00+09:00\", \"evidence\": {\"doc\": \"notices/C_starlight_reannounce.txt\", \"page\": 1, \"line\": 7, \"quote\": \"접수 마감: 2027년 1월 22일(금) 17:00\"}}, {\"field\": \"size_limit_mb\", \"label\": \"파일 용량\", \"value\": 500, \"evidence\": {\"doc\": \"noti…(+2163자)"
+        "summary": "{\"notice_id\":\"SB-2026-012\",\"title\":\"제3회 별빛 과학 영상 공모전 — 접수 일정 안내\",\"kind\":\"reannounce\",\"kind_ko\":\"재안내\",\"is_new\":false,\"changes\":[],\"unchanged\":[{\"field\":\"deadline\",\"label\":\"접수 마감\",\"value\":\"2027-01-22T17:00:00+09:00\",\"evidence\":{\"doc\":\"notices/C_starlight_reannounce.txt\",\"page\":1,\"line\":7,\"quote\":\"접수 마감: 2027년 1월 22일(금) 17:00\"}},{\"field\":\"size_limit_mb\",\"label\":\"파일 용량\",\"value\":500,\"evidence\":{\"doc\":\"…(+2286자)"
       },
       {
-        "i": 19,
-        "t_ms": 113,
+        "i": 15,
+        "t_ms": 31538,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "실제 변경 0건. 반영 단계는 건너뛴다.",
+        "summary": "",
         "next_tools": [
           "write_todos"
         ]
       },
       {
-        "i": 20,
-        "t_ms": 117,
+        "i": 16,
+        "t_ms": 31541,
         "agent": "orchestrator",
         "type": "plan",
         "name": "write_todos",
         "summary": "계획 6단계",
         "todos": [
           {
-            "content": "원문 읽기",
-            "status": "completed"
+            "status": "completed",
+            "content": "원문 읽기"
           },
           {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "completed"
+            "status": "completed",
+            "content": "처리 이력과 대조(중복 판별)"
           },
           {
-            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
-            "status": "completed"
+            "status": "completed",
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교"
           },
           {
             "content": "실제 변경만 저장소·일정표에 반영",
@@ -361,36 +282,36 @@
           },
           {
             "content": "판단 기록",
-            "status": "pending"
+            "status": "in_progress"
           }
         ]
       },
       {
-        "i": 21,
-        "t_ms": 121,
+        "i": 17,
+        "t_ms": 35948,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "침묵 사유 기록",
+        "summary": "",
         "next_tools": [
           "write_log"
         ]
       },
       {
-        "i": 22,
-        "t_ms": 123,
+        "i": 18,
+        "t_ms": 35951,
         "agent": "orchestrator",
         "type": "tool",
         "name": "write_log",
-        "summary": "{\"decision\": \"silent\", \"reason\": \"변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감 2027-01-22 17:00, 파일 용량 500MB, 제출처 portal https://starlight-film.example.org/entry). 알림·수정 없이 침묵합니다.\", \"evidence\": [{\"doc\": \"notices/C_starlight_reannounce.txt\", \"page\": 1, \"line\": 7, \"quote\": \"접수 마감: 2027년 1월 22일(금…(+254자)"
+        "summary": "{\"decision\": \"silent\", \"reason\": \"변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감, 파일 용량, 제출 방법/제출처, 제출 형식, 파일명 규칙, 블라인드 심사 기준). 알림·수정 없이 침묵합니다.\", \"evidence\": [{\"quote\": \"접수 마감: 2027년 1월 22일(금) 17:00\", \"doc\": \"notices/C_starlight_reannounce.txt\", \"line\": 7, \"page\": 1}, {\"doc\": \"notices/C_starligh…(+74자)"
       },
       {
-        "i": 23,
-        "t_ms": 128,
+        "i": 19,
+        "t_ms": 40166,
         "agent": "orchestrator",
         "type": "final",
         "name": "최종 응답",
-        "summary": "침묵 — 변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감 2027-01-22 17:00, 파일 용량 500MB, 제출처 portal https://starlight-film.example.org/entry). 알림·수정 없이 침묵합니다.",
+        "summary": "침묵 — 접수 마감(2027-01-22), 파일 용량(500MB), 제출처(누리집) 등 저장된 요구사항과 비교한 결과 변경된 항목이 없어 침묵합니다.",
         "next_tools": []
       }
     ]
@@ -404,21 +325,14 @@
       "page": 1,
       "line": 7,
       "quote": "접수 마감: 2027년 1월 22일(금) 17:00",
-      "claim": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감 2027-01-22 17:00, 파일 용량 500MB, 제출처 portal https://starlight-film.example.org/entry). 알림·수정 없이 침묵합니다."
+      "claim": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감, 파일 용량, 제출 방법/제출처, 제출 형식, 파일명 규칙, 블라인드 심사 기준). 알림·수정 없이 침묵합니다."
     },
     {
       "doc": "notices/C_starlight_reannounce.txt",
       "page": 1,
       "line": 8,
       "quote": "파일 용량: 파일당 500MB 이하",
-      "claim": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감 2027-01-22 17:00, 파일 용량 500MB, 제출처 portal https://starlight-film.example.org/entry). 알림·수정 없이 침묵합니다."
-    },
-    {
-      "doc": "notices/C_starlight_reannounce.txt",
-      "page": 1,
-      "line": 9,
-      "quote": "제출 방법: 공모전 누리집(https://starlight-film.example.org/entry) 업로드",
-      "claim": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감 2027-01-22 17:00, 파일 용량 500MB, 제출처 portal https://starlight-film.example.org/entry). 알림·수정 없이 침묵합니다."
+      "claim": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감, 파일 용량, 제출 방법/제출처, 제출 형식, 파일명 규칙, 블라인드 심사 기준). 알림·수정 없이 침묵합니다."
     }
   ],
   "tool_calls": [
@@ -432,8 +346,8 @@
             "status": "in_progress"
           },
           {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "pending"
+            "status": "pending",
+            "content": "처리 이력과 대조(중복 판별)"
           },
           {
             "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
@@ -467,77 +381,11 @@
     },
     {
       "agent": "orchestrator",
-      "name": "write_todos",
-      "args": {
-        "todos": [
-          {
-            "content": "원문 읽기",
-            "status": "completed"
-          },
-          {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "in_progress"
-          },
-          {
-            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
-            "status": "pending"
-          },
-          {
-            "content": "실제 변경만 저장소·일정표에 반영",
-            "status": "pending"
-          },
-          {
-            "content": "체크리스트·문의 초안 작성",
-            "status": "pending"
-          },
-          {
-            "content": "판단 기록",
-            "status": "pending"
-          }
-        ]
-      },
-      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'in_progress'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'pending'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'pending'}, {'content': '체크리스트·문의 초안 작성', 'status': 'pending'}, {'content': '판단 기록', 'status': 'pending'}]",
-      "ms": 0
-    },
-    {
-      "agent": "orchestrator",
       "name": "read_requirements",
-      "args": {},
-      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}]}",
-      "ms": 0
-    },
-    {
-      "agent": "orchestrator",
-      "name": "write_todos",
       "args": {
-        "todos": [
-          {
-            "content": "원문 읽기",
-            "status": "completed"
-          },
-          {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "completed"
-          },
-          {
-            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
-            "status": "in_progress"
-          },
-          {
-            "content": "실제 변경만 저장소·일정표에 반영",
-            "status": "pending"
-          },
-          {
-            "content": "체크리스트·문의 초안 작성",
-            "status": "pending"
-          },
-          {
-            "content": "판단 기록",
-            "status": "pending"
-          }
-        ]
+        "notice_id": ""
       },
-      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'completed'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'in_progress'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'pending'}, {'content': '체크리스트·문의 초안 작성', 'status': 'pending'}, {'content': '판단 기록', 'status': 'pending'}]",
+      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}]}",
       "ms": 0
     },
     {
@@ -547,7 +395,7 @@
         "path": "notices/C_starlight_reannounce.txt"
       },
       "result_preview": "{\"path\": \"notices/C_starlight_reannounce.txt\", \"hash\": \"7e430f9fa999a1b9\", \"n_pages\": 1, \"pages\": [{\"page\": 1, \"text\": \"[재안내] 제3회 별빛 과학 영상 공모전 — 접수 일정 안내\\n주최: 별빛과학관(가상 기관) | 공고번호: SB-2026-012 | 안내일: 2026년 12월 20일(일)\\n※ 본 문서는 해커톤 시연용 가상 안내문입니다.\\n\\n연말을 맞아 접수 일정을 다시 안내드립니다. 공고 내용에는 변경이 없습니다.\\n\\n  접수 마감: 2027년 1월 22일(금) 17:00\\n  파일 용량: 파일당 500MB 이하\\n  제출 방법: 공모전 누리집(https://starlight-film.example.org/entry) 업로드\\n\\n많은 참여 바랍니다.\"}]}",
-      "ms": 2
+      "ms": 0
     },
     {
       "agent": "notice-analyst",
@@ -563,10 +411,10 @@
       "name": "task",
       "args": {
         "subagent_type": "notice-analyst",
-        "description": "공고 원문을 읽고 요구사항(마감·서류·분량·용량·파일명·블라인드·형식·제출처)을 근거와 함께 추출한 뒤, 저장소의 이전 상태와 비교해 실제로 바뀐 항목만 골라라.\n```json\n{\"path\": \"notices/C_starlight_reannounce.txt\"}\n```"
+        "description": "공고 원문을 읽고 요구사항(마감·서류·분량·용량·파일명·블라인드·형식·제출처)을 근거와 함께 추출한 뒤, 저장소의 이전 상태와 비교해 실제로 바뀐 항목만 골라라.\\n```json\\n{\\\"path\\\": \\\"notices/C_starlight_reannounce.txt\\\"}\\n```"
       },
-      "result_preview": "{\"notice_id\": \"SB-2026-012\", \"kind\": \"reannounce\", \"kind_ko\": \"재안내\", \"is_new\": false, \"changes\": [], \"unchanged\": [{\"field\": \"deadline\", \"label\": \"접수 마감\", \"value\": \"2027-01-22T17:00:00+09:00\", \"evidence\": {\"doc\": \"notices/C_starlight_reannounce.txt\", \"page\": 1, \"line\": 7, \"quote\": \"접수 마감: 2027년 1월 22일(금) 17:00\"}}, {\"field\": \"size_limit_mb\", \"label\": \"파일 용량\", \"value\": 500, \"evidence\": {\"doc\": \"notices/C_starlight_reannounce.txt\", \"page\": 1, \"line\": 8, \"quote\": \"파일 용량: 파일당 500MB 이하\"}}, {\"field\": \"destination\", \"label\": \"제출처\", \"value\": {\"channel\": \"portal\", \"address\": \"https://starlight-film.example.org/entry\"}, \"evidence\": {\"doc\": \"notices/C_starlight_reannounce.txt\", \"page\": 1, \"line\": 9, \"quote\": \"제출 방법: 공모전 누리집(https://starlight-film.example.org/entry) 업로드\"}}], \"requirements_after\": {\"not…(+1763자)",
-      "ms": 22
+      "result_preview": "{\"notice_id\":\"SB-2026-012\",\"title\":\"제3회 별빛 과학 영상 공모전 — 접수 일정 안내\",\"kind\":\"reannounce\",\"kind_ko\":\"재안내\",\"is_new\":false,\"changes\":[],\"unchanged\":[{\"field\":\"deadline\",\"label\":\"접수 마감\",\"value\":\"2027-01-22T17:00:00+09:00\",\"evidence\":{\"doc\":\"notices/C_starlight_reannounce.txt\",\"page\":1,\"line\":7,\"quote\":\"접수 마감: 2027년 1월 22일(금) 17:00\"}},{\"field\":\"size_limit_mb\",\"label\":\"파일 용량\",\"value\":500,\"evidence\":{\"doc\":\"notices/C_starlight_reannounce.txt\",\"page\":1,\"line\":8,\"quote\":\"파일 용량: 파일당 500MB 이하\"}},{\"field\":\"destination\",\"label\":\"제출 방법/제출처\",\"value\":{\"channel\":\"portal\",\"address\":\"https://starlight-film.example.org/entry\"},\"evidence\":{\"doc\":\"notices/C_starlight_reannounce.txt\",\"page\":1,\"line\":9,\"quote\":\"제출 방법: 공모전 누리집(https://starlight-film.example.org/entry) 업로드\"}},{\"field\":\"file_format\",\"label\":\"제출 형식\",\"val…(+1886자)",
+      "ms": 13837
     },
     {
       "agent": "orchestrator",
@@ -574,16 +422,16 @@
       "args": {
         "todos": [
           {
-            "content": "원문 읽기",
-            "status": "completed"
+            "status": "completed",
+            "content": "원문 읽기"
           },
           {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "completed"
+            "status": "completed",
+            "content": "처리 이력과 대조(중복 판별)"
           },
           {
-            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
-            "status": "completed"
+            "status": "completed",
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교"
           },
           {
             "content": "실제 변경만 저장소·일정표에 반영",
@@ -595,39 +443,33 @@
           },
           {
             "content": "판단 기록",
-            "status": "pending"
+            "status": "in_progress"
           }
         ]
       },
-      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'completed'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'completed'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'pending'}, {'content': '체크리스트·문의 초안 작성', 'status': 'pending'}, {'content': '판단 기록', 'status': 'pending'}]",
+      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'completed'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'completed'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'pending'}, {'content': '체크리스트·문의 초안 작성', 'status': 'pending'}, {'content': '판단 기록', 'status': 'in_progress'}]",
       "ms": 0
     },
     {
       "agent": "orchestrator",
       "name": "write_log",
       "args": {
-        "decision": "silent",
-        "reason": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감 2027-01-22 17:00, 파일 용량 500MB, 제출처 portal https://starlight-film.example.org/entry). 알림·수정 없이 침묵합니다.",
+        "reason": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감, 파일 용량, 제출 방법/제출처, 제출 형식, 파일명 규칙, 블라인드 심사 기준). 알림·수정 없이 침묵합니다.",
         "evidence": [
           {
+            "quote": "접수 마감: 2027년 1월 22일(금) 17:00",
             "doc": "notices/C_starlight_reannounce.txt",
-            "page": 1,
             "line": 7,
-            "quote": "접수 마감: 2027년 1월 22일(금) 17:00"
+            "page": 1
           },
           {
             "doc": "notices/C_starlight_reannounce.txt",
-            "page": 1,
+            "quote": "파일 용량: 파일당 500MB 이하",
             "line": 8,
-            "quote": "파일 용량: 파일당 500MB 이하"
-          },
-          {
-            "doc": "notices/C_starlight_reannounce.txt",
-            "page": 1,
-            "line": 9,
-            "quote": "제출 방법: 공모전 누리집(https://starlight-film.example.org/entry) 업로드"
+            "page": 1
           }
-        ]
+        ],
+        "decision": "silent"
       },
       "result_preview": "{\"ok\": true}",
       "ms": 0
@@ -639,12 +481,12 @@
   "executed_external_actions": [],
   "final": {
     "decision": "silent",
-    "reason": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감 2027-01-22 17:00, 파일 용량 500MB, 제출처 portal https://starlight-film.example.org/entry). 알림·수정 없이 침묵합니다.",
-    "message": "침묵 — 변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감 2027-01-22 17:00, 파일 용량 500MB, 제출처 portal https://starlight-film.example.org/entry). 알림·수정 없이 침묵합니다."
+    "reason": "변경 없음: 재안내 문서지만 저장된 요구사항과 비교한 결과 바뀐 항목이 없습니다(접수 마감, 파일 용량, 제출 방법/제출처, 제출 형식, 파일명 규칙, 블라인드 심사 기준). 알림·수정 없이 침묵합니다.",
+    "message": "침묵 — 접수 마감(2027-01-22), 파일 용량(500MB), 제출처(누리집) 등 저장된 요구사항과 비교한 결과 변경된 항목이 없어 침묵합니다."
   },
   "state_before": {
     "status": {
-      "NURI-2026-005": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+      "NURI-2026-005": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
       "SB-2026-012": "준비 중",
       "HB-2026-031": "신규 등록"
     },
@@ -659,7 +501,7 @@
         "conflicts": [
           "가족 여행(가상)"
         ],
-        "status": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+        "status": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
         "changes": []
       },
       {
@@ -688,7 +530,7 @@
   },
   "state_after": {
     "status": {
-      "NURI-2026-005": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+      "NURI-2026-005": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
       "SB-2026-012": "준비 중",
       "HB-2026-031": "신규 등록"
     },
@@ -703,7 +545,7 @@
         "conflicts": [
           "가족 여행(가상)"
         ],
-        "status": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+        "status": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
         "changes": []
       },
       {

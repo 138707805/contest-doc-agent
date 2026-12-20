@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/main.tsx","./src/types.ts","./src/lib/data.ts","./src/lib/md.tsx","./src/lib/rules.ts","./src/views/Approvals.tsx","./src/views/Dashboard.tsx","./src/views/DocCheck.tsx","./src/views/Inbox.tsx","./src/views/Trace.tsx"],"version":"5.6.3"}
+{"root":["./src/App.tsx","./src/main.tsx","./src/types.ts","./src/lib/data.ts","./src/lib/md.tsx","./src/lib/rules.ts","./src/lib/stepSummary.ts","./src/views/Approvals.tsx","./src/views/Dashboard.tsx","./src/views/DocCheck.tsx","./src/views/Inbox.tsx","./src/views/Trace.tsx"],"version":"5.6.3"}

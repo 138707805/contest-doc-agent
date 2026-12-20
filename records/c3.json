@@ -2,22 +2,33 @@
   "case_id": "c3",
   "title": "같은 정정 공지가 전달 메일로 다시 도착(중복)",
   "mode": {
-    "engine": "rule-policy",
-    "provider": "none",
-    "model": "RulePolicyModel(결정적 규칙 엔진)",
-    "base_url": null,
-    "llm_called": false,
-    "note": "모델 API 호출 없음. deepagents 그래프·도구·서브에이전트·승인 인터럽트는 실제로 실행되고, LLM이 내릴 판단 자리를 규칙 엔진(agents/rules.py)의 결정적 절차가 대신했다.",
+    "engine": "llm",
+    "provider": "openai-compatible",
+    "model": "gemini-3.5-flash-lite",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "llm_called": true,
+    "note": "OpenAI 호환 Chat Completions API로 실제 LLM을 호출했다. 계획·도구 선택·요구사항 추출·변경 판별·초안 점검·문의 초안을 모델이 판단했고, 호출별 모델명·토큰 사용량은 records의 llm_usage에 기록했다. 일정표·체크리스트 서식과 저장소 저장은 결정적 보조 도구(write_schedule, format_checklist 등)가 맡는다.",
     "framework": "deepagents 0.7.53 / langchain 1.7.0 / langgraph 1.3.5",
-    "label": "Deep Agents 그래프 실행 + 규칙 엔진 정책(모델 호출 없음)"
+    "label": "Deep Agents + 실제 LLM(gemini-3.5-flash-lite) 판단"
   },
   "langsmith": {
     "enabled": false,
     "note": "LangSmith 키 없음 — 앱 내 trace(records/*.json)만 기록"
   },
+  "llm_usage": {
+    "called": true,
+    "calls": 4,
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "prompt_tokens": 29960,
+    "completion_tokens": 608,
+    "total_tokens": 30568,
+    "latency_ms": 16325
+  },
   "run": {
-    "started_at": "2026-12-20T18:03:33+09:00",
-    "duration_ms": 98
+    "started_at": "2026-12-21T07:13:54+09:00",
+    "duration_ms": 16836
   },
   "input": {
     "event": {
@@ -73,18 +84,18 @@
     "steps": [
       {
         "i": 1,
-        "t_ms": 56,
+        "t_ms": 3544,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "공고 파일 이벤트(FW: [정정] 제5회 누리 앱 개발 챌린지 공고 정정 안내). 새 공고·정정·중복 여부를 원문으로 판별하는 계획을 세운다.",
+        "summary": "",
         "next_tools": [
           "write_todos"
         ]
       },
       {
         "i": 2,
-        "t_ms": 59,
+        "t_ms": 3549,
         "agent": "orchestrator",
         "type": "plan",
         "name": "write_todos",
@@ -95,8 +106,8 @@
             "status": "in_progress"
           },
           {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "pending"
+            "status": "pending",
+            "content": "처리 이력과 대조(중복 판별)"
           },
           {
             "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
@@ -118,18 +129,19 @@
       },
       {
         "i": 3,
-        "t_ms": 63,
+        "t_ms": 7591,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "판단 전에 원문부터 읽는다.",
+        "summary": "",
         "next_tools": [
-          "read_document"
+          "read_document",
+          "read_requirements"
         ]
       },
       {
         "i": 4,
-        "t_ms": 65,
+        "t_ms": 7594,
         "agent": "orchestrator",
         "type": "tool",
         "name": "read_document",
@@ -137,139 +149,73 @@
       },
       {
         "i": 5,
-        "t_ms": 74,
-        "agent": "orchestrator",
-        "type": "model",
-        "name": "판단",
-        "summary": "원문 1쪽 확인. 정규화 해시 1f0a3f9f59d130df.",
-        "next_tools": [
-          "write_todos"
-        ]
-      },
-      {
-        "i": 6,
-        "t_ms": 76,
-        "agent": "orchestrator",
-        "type": "plan",
-        "name": "write_todos",
-        "summary": "계획 6단계",
-        "todos": [
-          {
-            "content": "원문 읽기",
-            "status": "completed"
-          },
-          {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "in_progress"
-          },
-          {
-            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
-            "status": "pending"
-          },
-          {
-            "content": "실제 변경만 저장소·일정표에 반영",
-            "status": "pending"
-          },
-          {
-            "content": "체크리스트·문의 초안 작성",
-            "status": "pending"
-          },
-          {
-            "content": "판단 기록",
-            "status": "pending"
-          }
-        ]
-      },
-      {
-        "i": 7,
-        "t_ms": 79,
-        "agent": "orchestrator",
-        "type": "model",
-        "name": "판단",
-        "summary": "이미 처리한 공지인지 처리 이력의 해시와 대조한다.",
-        "next_tools": [
-          "read_requirements"
-        ]
-      },
-      {
-        "i": 8,
-        "t_ms": 82,
+        "t_ms": 7595,
         "agent": "orchestrator",
         "type": "tool",
         "name": "read_requirements",
-        "summary": "{}"
+        "summary": "{\"notice_id\": \"\"}"
       },
       {
-        "i": 9,
-        "t_ms": 85,
+        "i": 6,
+        "t_ms": 12397,
         "agent": "orchestrator",
         "type": "model",
         "name": "판단",
-        "summary": "중복으로 판정. 이후 단계는 실행하지 않는다.",
+        "summary": "",
         "next_tools": [
-          "write_todos"
-        ]
-      },
-      {
-        "i": 10,
-        "t_ms": 87,
-        "agent": "orchestrator",
-        "type": "plan",
-        "name": "write_todos",
-        "summary": "계획 6단계",
-        "todos": [
-          {
-            "content": "원문 읽기",
-            "status": "completed"
-          },
-          {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "completed"
-          },
-          {
-            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
-            "status": "pending"
-          },
-          {
-            "content": "실제 변경만 저장소·일정표에 반영",
-            "status": "pending"
-          },
-          {
-            "content": "체크리스트·문의 초안 작성",
-            "status": "pending"
-          },
-          {
-            "content": "판단 기록",
-            "status": "pending"
-          }
-        ]
-      },
-      {
-        "i": 11,
-        "t_ms": 92,
-        "agent": "orchestrator",
-        "type": "model",
-        "name": "판단",
-        "summary": "침묵 사유를 기록한다.",
-        "next_tools": [
+          "write_todos",
           "write_log"
         ]
       },
       {
-        "i": 12,
-        "t_ms": 93,
+        "i": 7,
+        "t_ms": 12400,
+        "agent": "orchestrator",
+        "type": "plan",
+        "name": "write_todos",
+        "summary": "계획 6단계",
+        "todos": [
+          {
+            "status": "completed",
+            "content": "원문 읽기"
+          },
+          {
+            "status": "completed",
+            "content": "처리 이력과 대조(중복 판별)"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "pending"
+          },
+          {
+            "status": "pending",
+            "content": "실제 변경만 저장소·일정표에 반영"
+          },
+          {
+            "status": "pending",
+            "content": "체크리스트·문의 초안 작성"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "i": 8,
+        "t_ms": 12402,
         "agent": "orchestrator",
         "type": "tool",
         "name": "write_log",
-        "summary": "{\"decision\": \"silent\", \"reason\": \"중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20 10:05에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(공백·줄바꿈만 다름). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다.\", \"evidence\": [{\"doc\": \"notices/FW_B_nuri_correction_1.txt\", \"page\": 1, \"line\": 1, \"quote\": \"제5회 누리 앱 개발 챌린지 — 공고 정정 안내 (정정 1차)\"}]…(+1자)"
+        "summary": "{\"decision\": \"silent\", \"reason\": \"중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20T10:05:00+09:00에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(전달 메일로 동일 내용 재도착). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다.\", \"evidence\": [{\"doc\": \"notices/FW_B_nuri_correction_1.txt\", \"page\": 1, \"line\": 1, \"quote\": \"제5회 누리 앱 개발 챌린지 — 공고 정…(+16자)"
       },
       {
-        "i": 13,
-        "t_ms": 98,
+        "i": 9,
+        "t_ms": 16836,
         "agent": "orchestrator",
         "type": "final",
         "name": "최종 응답",
-        "summary": "침묵 — 중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20 10:05에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(공백·줄바꿈만 다름). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다.",
+        "summary": "침묵 — 동일한 정정 공지 내용이 전달 메일(`notices/FW_B_nuri_correction_1.txt`, 해시 `1f0a3f9f59d130df`)로 다시 도착하였으나, 이미 처리된 이력(`notices/B_nuri_correction_1.txt`)과 본문 해시가 완벽히 일치하여 중복 공지로 판정되었습니다. 추가로 반영할 변경 사항이 없어 알림 및 수정 없이 침묵 처리하였습니다.",
         "next_tools": []
       }
     ]
@@ -283,7 +229,7 @@
       "page": 1,
       "line": 1,
       "quote": "제5회 누리 앱 개발 챌린지 — 공고 정정 안내 (정정 1차)",
-      "claim": "중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20 10:05에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(공백·줄바꿈만 다름). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다."
+      "claim": "중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20T10:05:00+09:00에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(전달 메일로 동일 내용 재도착). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다."
     }
   ],
   "tool_calls": [
@@ -297,8 +243,8 @@
             "status": "in_progress"
           },
           {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "pending"
+            "status": "pending",
+            "content": "처리 이력과 대조(중복 판별)"
           },
           {
             "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
@@ -323,78 +269,46 @@
     },
     {
       "agent": "orchestrator",
-      "name": "read_document",
-      "args": {
-        "path": "notices/FW_B_nuri_correction_1.txt"
-      },
-      "result_preview": "{\"path\": \"notices/FW_B_nuri_correction_1.txt\", \"hash\": \"1f0a3f9f59d130df\", \"n_pages\": 1, \"pages\": [{\"page\": 1, \"text\": \"제5회 누리 앱 개발 챌린지 — 공고 정정 안내 (정정 1차)\\n주최: 누리디지털진흥원(가상 기관) | 공고번호: NURI-2026-005 | 정정일: 2026년 12월 20일(일)\\n※ 본 문서는 해커톤 시연용 가상 정정 공지입니다.\\n\\n아래와 같이 공고 내용을 정정합니다. 정정되지 않은 사항은 기존 공고를 따릅니다.\\n\\n1. 접수 마감 연장\\n  변경 전 — 접수 마감: 2026년 12월 28일(월) 23:59\\n  변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\\n\\n2. 참가 신청서 양식 변경\\n  변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\\n\\n3. 제출 서류 추가\\n  추가 — 시연 영상 링크(3분 이내) [필수]\\n\\n4. 파일 용량 재안내\\n  파일 용량: 파일당 30MB 이하 (기존과 동일)\"}]}",
-      "ms": 1
-    },
-    {
-      "agent": "orchestrator",
-      "name": "write_todos",
-      "args": {
-        "todos": [
-          {
-            "content": "원문 읽기",
-            "status": "completed"
-          },
-          {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "in_progress"
-          },
-          {
-            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
-            "status": "pending"
-          },
-          {
-            "content": "실제 변경만 저장소·일정표에 반영",
-            "status": "pending"
-          },
-          {
-            "content": "체크리스트·문의 초안 작성",
-            "status": "pending"
-          },
-          {
-            "content": "판단 기록",
-            "status": "pending"
-          }
-        ]
-      },
-      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'in_progress'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'pending'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'pending'}, {'content': '체크리스트·문의 초안 작성', 'status': 'pending'}, {'content': '판단 기록', 'status': 'pending'}]",
-      "ms": 0
-    },
-    {
-      "agent": "orchestrator",
       "name": "read_requirements",
-      "args": {},
+      "args": {
+        "notice_id": ""
+      },
       "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}]}",
       "ms": 0
     },
     {
       "agent": "orchestrator",
+      "name": "read_document",
+      "args": {
+        "path": "notices/FW_B_nuri_correction_1.txt"
+      },
+      "result_preview": "{\"path\": \"notices/FW_B_nuri_correction_1.txt\", \"hash\": \"1f0a3f9f59d130df\", \"n_pages\": 1, \"pages\": [{\"page\": 1, \"text\": \"제5회 누리 앱 개발 챌린지 — 공고 정정 안내 (정정 1차)\\n주최: 누리디지털진흥원(가상 기관) | 공고번호: NURI-2026-005 | 정정일: 2026년 12월 20일(일)\\n※ 본 문서는 해커톤 시연용 가상 정정 공지입니다.\\n\\n아래와 같이 공고 내용을 정정합니다. 정정되지 않은 사항은 기존 공고를 따릅니다.\\n\\n1. 접수 마감 연장\\n  변경 전 — 접수 마감: 2026년 12월 28일(월) 23:59\\n  변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\\n\\n2. 참가 신청서 양식 변경\\n  변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\\n\\n3. 제출 서류 추가\\n  추가 — 시연 영상 링크(3분 이내) [필수]\\n\\n4. 파일 용량 재안내\\n  파일 용량: 파일당 30MB 이하 (기존과 동일)\"}]}",
+      "ms": 2
+    },
+    {
+      "agent": "orchestrator",
       "name": "write_todos",
       "args": {
         "todos": [
           {
-            "content": "원문 읽기",
-            "status": "completed"
+            "status": "completed",
+            "content": "원문 읽기"
           },
           {
-            "content": "처리 이력과 대조(중복 판별)",
-            "status": "completed"
+            "status": "completed",
+            "content": "처리 이력과 대조(중복 판별)"
           },
           {
             "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
             "status": "pending"
           },
           {
-            "content": "실제 변경만 저장소·일정표에 반영",
-            "status": "pending"
+            "status": "pending",
+            "content": "실제 변경만 저장소·일정표에 반영"
           },
           {
-            "content": "체크리스트·문의 초안 작성",
-            "status": "pending"
+            "status": "pending",
+            "content": "체크리스트·문의 초안 작성"
           },
           {
             "content": "판단 기록",
@@ -409,8 +323,6 @@
       "agent": "orchestrator",
       "name": "write_log",
       "args": {
-        "decision": "silent",
-        "reason": "중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20 10:05에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(공백·줄바꿈만 다름). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다.",
         "evidence": [
           {
             "doc": "notices/FW_B_nuri_correction_1.txt",
@@ -418,7 +330,9 @@
             "line": 1,
             "quote": "제5회 누리 앱 개발 챌린지 — 공고 정정 안내 (정정 1차)"
           }
-        ]
+        ],
+        "decision": "silent",
+        "reason": "중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20T10:05:00+09:00에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(전달 메일로 동일 내용 재도착). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다."
       },
       "result_preview": "{\"ok\": true}",
       "ms": 0
@@ -430,12 +344,12 @@
   "executed_external_actions": [],
   "final": {
     "decision": "silent",
-    "reason": "중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20 10:05에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(공백·줄바꿈만 다름). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다.",
-    "message": "침묵 — 중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20 10:05에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(공백·줄바꿈만 다름). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다."
+    "reason": "중복 공지: 본문 해시 1f0a3f9f59d130df가 2026-12-20T10:05:00+09:00에 처리한 「notices/B_nuri_correction_1.txt」와 같습니다(전달 메일로 동일 내용 재도착). 새로 반영할 내용이 없어 알림·수정 없이 침묵합니다.",
+    "message": "침묵 — 동일한 정정 공지 내용이 전달 메일(`notices/FW_B_nuri_correction_1.txt`, 해시 `1f0a3f9f59d130df`)로 다시 도착하였으나, 이미 처리된 이력(`notices/B_nuri_correction_1.txt`)과 본문 해시가 완벽히 일치하여 중복 공지로 판정되었습니다. 추가로 반영할 변경 사항이 없어 알림 및 수정 없이 침묵 처리하였습니다."
   },
   "state_before": {
     "status": {
-      "NURI-2026-005": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+      "NURI-2026-005": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
       "SB-2026-012": "준비 중",
       "HB-2026-031": "신규 등록"
     },
@@ -450,7 +364,7 @@
         "conflicts": [
           "가족 여행(가상)"
         ],
-        "status": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+        "status": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
         "changes": []
       },
       {
@@ -479,7 +393,7 @@
   },
   "state_after": {
     "status": {
-      "NURI-2026-005": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+      "NURI-2026-005": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
       "SB-2026-012": "준비 중",
       "HB-2026-031": "신규 등록"
     },
@@ -494,7 +408,7 @@
         "conflicts": [
           "가족 여행(가상)"
         ],
-        "status": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+        "status": "정정 반영: 접수 마감 연장·참가 신청서 양식 변경·제출 서류 추가",
         "changes": []
       },
       {

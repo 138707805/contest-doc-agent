@@ -8,6 +8,7 @@ export interface StoreView { status: Record<string, string>; processed: number; 
 export interface Rec {
   case_id: string; title: string;
   mode: { engine: string; label: string; llm_called: boolean; note?: string; framework: string; model: string };
+  llm_usage?: { called: boolean; calls: number; models: string[]; prompt_tokens: number; completion_tokens: number; total_tokens: number; latency_ms?: number };
   langsmith: { enabled: boolean; note?: string; project?: string };
   run: { started_at: string; duration_ms: number };
   input: { event: Record<string, any>; attachment_head: string[] };

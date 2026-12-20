@@ -126,7 +126,8 @@ function formatObject(o: Record<string, any>, complete: boolean): string {
   const has = (k: string) => typeof o[k] === "string" && o[k].length > 0;
 
   // write_deliverable: kind/title + 마크다운 요약(실제 줄바꿈으로)
-  if (has("markdown") || (has("kind") && has("title"))) {
+  // (공고 분석 JSON도 kind·title을 갖으므로 kind_ko가 있으면 분석 결과로 본다)
+  if (has("markdown") || (has("kind") && has("title") && !has("kind_ko"))) {
     const kind = KIND_KO[o.kind] ?? (has("kind") ? o.kind : "결과물");
     const title = has("title") ? o.title : "";
     const md = has("markdown") ? cleanMarkdown(o.markdown) : "";
@@ -175,6 +176,17 @@ function formatObject(o: Record<string, any>, complete: boolean): string {
     if (complete && Array.isArray(o.items)) {
       const cnt = (st: string) => o.items.filter((it: any) => it?.status === st).length;
       lines.push(`통과 ${cnt("pass")} · 주의 ${cnt("warn")} · 위험 ${cnt("risk")}`);
+    }
+    return lines.join("\n");
+  }
+
+  // write_requirements_from_analysis: 공고 분석 결과 저장
+  if (o.analysis && typeof o.analysis === "object") {
+    const a = o.analysis as Record<string, any>;
+    const head = [has("kind_ko") ? "" : a.kind_ko ? `[${a.kind_ko}]` : "", a.notice_id ?? ""].filter(Boolean).join(" ");
+    const lines = [`요구사항 저장 · ${head}${a.title ? ` — ${a.title}` : ""}`];
+    if (Array.isArray(a.changes) && a.changes.length) {
+      lines.push(`변경 ${a.changes.length}건: ${a.changes.slice(0, 3).map((c: any) => c?.label ?? c?.field ?? "변경").join(" / ")}`);
     }
     return lines.join("\n");
   }

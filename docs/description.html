@@ -49,12 +49,12 @@
     <tr><th style="width:28%">웹앱(배포됨)</th><td>https://contest-doc-agent.pages.dev — 로그인·결제·API 키 없이 예시 시나리오 체험 (Cloudflare Pages · Workers AI 「AI 판정」 연결 확인)</td></tr>
     <tr><th>GitHub(고정 커밋)</th><td>https://github.com/138707805/contest-doc-agent/tree/{{COMMIT}}</td></tr>
     <tr><th>데모 영상</th><td><code>docs/demo.mp4</code> (2분 53초, 1920×1080, 한국어 내레이션·자막)</td></tr>
-    <tr><th>실행 기록</th><td><code>records/c1~c8.json</code> (행동 3 · 침묵 2 · 거절 1 · 보류 1 · 승인 실행 1)</td></tr>
+    <tr><th>실행 기록</th><td><code>records/c1~c8.json</code> (행동 3 · 침묵 2 · 거절 1 · 보류 1 · 승인 실행 1) — 모두 실제 LLM 실행 <code>llm_called: true</code> (gemini-3.5-flash-lite, 총 115회 호출 · 1,009,077 토큰)</td></tr>
   </table>
   <div class="box warn" style="margin-top:14px">
-    <b>실행 모드 고지</b> — 제출된 실행 기록은 모델 API 키가 없는 환경에서 만들었습니다. <code>deepagents.create_deep_agent</code> 그래프
-    (계획 → 서브에이전트 → 커스텀 도구 → 승인 인터럽트)는 실제로 실행되지만, LLM 판단 자리는 결정적 규칙 엔진 정책 모델(모델 호출 없음)이 대신했습니다.
-    모든 기록에 <code>"engine": "rule-policy", "llm_called": false</code>로 표기했습니다. OpenAI 호환 LLM으로 바꾸는 코드 경로는 있으나 이 환경에서 검증하지 못했습니다.
+    <b>실행 모드</b> — 제출된 실행 기록은 <b>실제 LLM이 도구를 호출하고 판단한 결과</b>입니다. Google AI Studio(Gemini API 무료 등급)의 OpenAI 호환 엔드포인트로
+    <code>gemini-3.5-flash-lite</code>를 호출했고, 모든 기록에 <code>"engine": "llm", "llm_called": true</code>와 호출별 모델명·토큰·응답 시간(<code>llm_usage</code>)이 남아 있습니다.
+    계획·중복 판별·요구사항 추출·변경 비교·초안 점검·문의 초안·최종 판단은 모델이 내렸습니다. API 키가 없으면 같은 그래프가 규칙 정책 모델로 돌아가는 경로도 그대로 있습니다.
   </div>
   <p class="muted" style="margin-top:14px">문서·화면·기록에 나오는 인물·기관·공고번호·수치는 모두 가상입니다.</p>
 </section>
@@ -100,7 +100,7 @@
     <span>send_submission 호출</span><b>→</b><span>HITL 인터럽트 = 승인 카드</span><b>→</b><span>[승인]만 실행 · [보류] 대기 · [거절] 미실행+사유</span></div>
   <table>
     <tr><th style="width:22%">에이전트</th><th style="width:38%">도구</th><th>역할</th></tr>
-    <tr><td>오케스트레이터</td><td>write_todos, read_document, read_requirements, read_profile, write_requirements, write_schedule, write_deliverable, write_log, send_submission, task</td><td>계획·중복 판별·위임·반영·기록·승인 요청</td></tr>
+    <tr><td>오케스트레이터</td><td>write_todos, read_document, read_requirements, read_profile, write_requirements_from_analysis, build_requirement_checklist, format_checklist, write_requirements, write_schedule, write_deliverable, write_log, send_submission, task</td><td>계획·중복 판별·위임·분석 결과 검증 저장·체크리스트 서식·일정표 반영·기록·승인 요청</td></tr>
     <tr><td>공고 분석가</td><td>read_document, read_requirements</td><td>마감·서류·분량·용량·형식·파일명·블라인드·제출처·양식을 근거와 함께 추출, 이전 상태와 비교해 changes/unchanged 분리(정정·재안내는 언급된 항목만, '변경 전' 줄은 옛 값 근거로만)</td></tr>
     <tr><td>초안 검수자</td><td>inspect_attachment, read_document, read_requirements, read_profile</td><td>최신(정정 반영) 요구사항과 대조, 통과/주의/위험 + 초안 쪽·인용, 조치안. 규정 없는 항목은 위반으로 보지 않음(오탐 방지)</td></tr>
     <tr><td>회신 초안 작성자</td><td>read_requirements, read_profile</td><td>주최 측 확인이 필요한 정정 사항만 문의 초안(사용자 말투 선호 반영), 필요 없으면 null</td></tr>
@@ -116,23 +116,26 @@
     도구가 근거(문서·쪽·줄·인용)와 상태 쓰기를 남겨 <code>records/&lt;id&gt;.json</code>으로 저장합니다. 웹앱 「기록·trace」에서 보고 JSON으로 내보낼 수 있습니다.
     <code>LANGSMITH_API_KEY</code>가 있으면 같은 실행이 LangSmith(프로젝트 contest-doc-agent)에도 올라가고, 없으면 앱 내 기록만 남습니다.</p>
   <h3>모델 교체</h3>
-  <p><code>OPENAI_API_KEY</code>가 있으면 <code>ChatOpenAI(base_url=OPENAI_BASE_URL, model=OPENAI_MODEL)</code>, 없으면 <code>RulePolicyModel</code>.
-    RulePolicyModel은 <code>BaseChatModel</code>을 구현해 매 턴 도구 결과를 받아 다음 도구 호출을 내는 결정적 모델로, 판단은 <code>agents/rules.py</code>가 합니다.</p>
+  <p>제출 기록은 <code>OPENAI_API_KEY</code>·<code>OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/</code>·<code>OPENAI_MODEL=gemini-3.5-flash-lite</code>로
+    <code>ChatOpenAI</code>(OpenAI 호환 Chat Completions)를 호출해 만들었습니다. Gemini 3 함수 호출에 필요한 <code>extra_content.google.thought_signature</code>를
+    <code>GeminiChatOpenAI</code>가 응답에서 꺼내 다음 요청의 도구 호출에 되돌려 붙이고, 무료 등급의 분당 한도(15 RPM)는 호출 간격 조절과 429 재시도로 지킵니다.
+    역할별 모델은 <code>OPENAI_MODEL_&lt;역할&gt;</code>로 바꿀 수 있습니다. 키가 없거나 <code>--policy</code>를 주면 <code>RulePolicyModel</code>이 대신합니다.</p>
 </section>
 
 <section class="page">
-  <h2>3. 실행 기록 — 이벤트 8건</h2>
+  <h2>3. 실행 기록 — 이벤트 8건 (실제 LLM 판단)</h2>
   <table>
-    <tr><th>사례</th><th>입력 이벤트</th><th>판단</th><th>도구 호출 / 단계</th><th>서브에이전트</th><th>결과·이유(기록 발췌)</th></tr>
-    <tr><td>c1</td><td>새 공고문(그린데이터)</td><td>행동</td><td>17 / 37</td><td>공고 분석가</td><td>요구사항 8항목·서류 4종 저장, 체크리스트·일정표. 마감 직전 학회 일정 충돌 → 주의</td></tr>
-    <tr><td>c2</td><td>정정 공지(누리 챌린지)</td><td>행동</td><td>21 / 47</td><td>공고 분석가, 회신 작성자</td><td>실제 변경 3건(접수 마감·양식 버전·제출 서류 추가)만 반영, 재안내 1건(용량 30MB) 유지, 양식 문의 초안</td></tr>
-    <tr><td>c3</td><td>같은 정정 공지 전달 메일</td><td>침묵</td><td>6 / 13</td><td>—</td><td>본문 해시 1f0a3f9f…가 10:05에 처리한 공지와 같음(공백·줄바꿈만 다름)</td></tr>
-    <tr><td>c4</td><td>재안내(별빛 공모전)</td><td>침묵</td><td>10 / 23</td><td>공고 분석가</td><td>마감·용량·제출처 모두 동일 → 변경 0건</td></tr>
-    <tr><td>c5</td><td>기획서 초안 v1</td><td>행동</td><td>14 / 31</td><td>초안 검수자</td><td>위험 6 · 주의 1 · 통과 5, 조치안 7개</td></tr>
-    <tr><td>c6</td><td>제출 승인 요청(이메일)</td><td>거절</td><td>14 / 34</td><td>초안 검수자</td><td>점검 통과 → 승인 카드 → 사람 [거절] "시연 영상 최종본 교체 후 재요청" → 미전송</td></tr>
-    <tr><td>c7</td><td>제출 승인 요청(v1)</td><td>보류</td><td>10 / 26</td><td>초안 검수자</td><td>"권고: 보류" → 사람 [보류] → 그래프 승인 대기, 미전송</td></tr>
-    <tr><td>c8</td><td>제출 승인 요청(v2)</td><td>승인·실행</td><td>15 / 35</td><td>초안 검수자</td><td>위험 0 → [승인] → send_submission 실행(데모 outbox)</td></tr>
+    <tr><th>사례</th><th>입력 이벤트</th><th>판단</th><th>도구 / 단계</th><th>LLM 호출</th><th>결과·이유(기록 발췌)</th></tr>
+    <tr><td>c1</td><td>새 공고문(그린데이터)</td><td>행동</td><td>18 / 41</td><td>21회</td><td>요구사항 8항목·서류 4종 저장, 체크리스트·일정표. 첫 분석의 스키마 오류를 검증 도구가 잡아 분석가를 다시 불러 자가 교정</td></tr>
+    <tr><td>c2</td><td>정정 공지(누리 챌린지)</td><td>행동</td><td>23 / 50</td><td>24회</td><td>실제 변경 3건(접수 마감 연장·양식 v2·시연 영상 링크 추가)만 반영, 변경마다 old→new 근거, 양식 문의 초안</td></tr>
+    <tr><td>c3</td><td>같은 정정 공지 전달 메일</td><td>침묵</td><td>5 / 9</td><td>4회</td><td>본문 해시 1f0a3f9f…가 이미 처리한 공지와 같음(전달 메일) → 서브에이전트 없이 침묵</td></tr>
+    <tr><td>c4</td><td>재안내(별빛 공모전)</td><td>침묵</td><td>8 / 19</td><td>10회</td><td>분석가가 이전 상태와 대조 → 마감·용량·제출처 등 모두 동일, 변경 0건</td></tr>
+    <tr><td>c5</td><td>기획서 초안 v1</td><td>행동</td><td>12 / 27</td><td>14회</td><td>위험 6 · 주의 1 · 통과 7 (동의서 누락, 12/10쪽, 24.6/20MB, 파일명, 본문·파일명 블라인드), 조치안 6개</td></tr>
+    <tr><td>c6</td><td>제출 승인 요청(이메일)</td><td>거절</td><td>12 / 30</td><td>15회</td><td>점검 통과(주의 1) → 승인 카드 → 사람 [거절] "시연 영상 최종본 교체 후 재요청" → 미전송</td></tr>
+    <tr><td>c7</td><td>제출 승인 요청(v1)</td><td>보류</td><td>9 / 24</td><td>11회</td><td>위험 6 → 승인 카드 "권고: 보류" → 사람 [보류] → 그래프 승인 대기, 미전송</td></tr>
+    <tr><td>c8</td><td>제출 승인 요청(v2)</td><td>승인·실행</td><td>14 / 33</td><td>16회</td><td>위험 0(주의 1) → [승인] → send_submission 실행(데모 outbox)</td></tr>
   </table>
+  <p class="muted">8건 합계: LLM 호출 115회 · 토큰 1,009,077(입력 970,289 / 출력 38,788). 각 기록의 <code>llm_usage</code>에 호출별 모델명·토큰·응답 시간이 있습니다.</p>
   <h3>판단 정확성 근거(테스트로 고정)</h3>
   <ul>
     <li>정정 공지의 '변경 전' 줄을 새 값으로 읽지 않고, 재안내된 항목(용량)은 변경으로 세지 않는다.</li>
@@ -141,12 +144,13 @@
     <li>파이썬 규칙 엔진과 브라우저 규칙(TypeScript)이 같은 초안에 같은 위험 6건을 낸다.</li>
   </ul>
   <h3>기록 예시 (records/c6.json, 단계 발췌)</h3>
-<pre>23 orchestrator model     판단  외부 전송 도구 호출 → 승인 카드 표시. 권고: 제출 가능(주의 1건 확인)
-24 orchestrator approval_request send_submission  승인 카드: submit@nuri-challenge.example — 판정 주의 (위험 0 · 주의 1 · 통과 11)
-25 orchestrator approval_decision reject  [거절] 사유: 시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음
-29 orchestrator tool      write_schedule  {"status_updates": {"NURI-2026-005": "제출 거절됨(미전송)"}}
-31 orchestrator tool      write_log  {"decision": "rejected", "reason": "사용자가 [거절] → send_submission 미실행 …"}
-"executed_external_actions": []   "mode": {"engine": "rule-policy", "llm_called": false}</pre>
+<pre>21 orchestrator model     판단  외부 전송 도구 호출 → 승인 카드 표시. 권고: 제출 가능(주의 1건 확인)
+22 orchestrator approval_request send_submission  승인 카드: submit@nuri-challenge.example — 판정 주의 (위험 0 · 주의 1 · 통과 12)
+23 orchestrator approval_decision reject  [거절] 사유: 시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음
+25 orchestrator tool      write_schedule  {"status_updates": {"NURI-2026-005": "제출 거절됨(미전송)"}}
+27 orchestrator tool      write_log  {"decision": "rejected", "reason": "사용자가 [거절] → send_submission 미실행 …"}
+"executed_external_actions": []   "mode": {"engine": "llm", "model": "gemini-3.5-flash-lite", "llm_called": true}
+"llm_usage": {"calls": 15, "total_tokens": 136185, "models": ["gemini-3.5-flash-lite"]}</pre>
   <img class="full" src="screens/02-inbox-correction.png" style="height:56mm;object-fit:cover;object-position:top">
 </section>
 
@@ -169,22 +173,25 @@
 python -m agents.run --all          # c1~c8 처리 → records/*.json, web/public/replay 내보내기
 python -m agents.run --case c2      # 시드 상태에서 c1 재생 후 c2만 기록
 python -m agents.run --case c6 --decision approve --reason "직접 승인"
-python -m pytest -q                 # 15 passed
+python -m pytest -q                 # 22 passed
 cd web && npm install && npm run build && npm run preview   # http://localhost:4173
-cd web && npm test                  # vitest 5 passed</pre>
-  <p>LLM 모드: <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_MODEL</code> 설정(이 환경에서는 미검증). LangSmith: <code>LANGSMITH_API_KEY</code> 설정 시 자동 활성화.
+cd web && npm test                  # vitest 13 passed</pre>
+  <p>LLM 모드: <code>OPENAI_API_KEY</code>, <code>OPENAI_BASE_URL</code>, <code>OPENAI_MODEL</code> 설정으로 실행합니다(제출 기록은 Google Gemini API 무료 등급 <code>gemini-3.5-flash-lite</code></p>
+  <pre>OPENAI_API_KEY="$GEMINI_API_KEY" OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/ \
+OPENAI_MODEL=gemini-3.5-flash-lite python -m agents.run --all</pre>
+  <p>LangSmith: <code>LANGSMITH_API_KEY</code> 설정 시 자동 활성화.
     Cloudflare Pages: 루트 <code>web/</code>, 빌드 <code>npm run build</code>, 출력 <code>dist</code>, <code>wrangler.toml</code>의 <code>[ai] binding="AI"</code>가 있으면 「AI 판정」이 Workers AI를 호출(없으면 안내 폴백).</p>
 
   <h2 style="margin-top:12px">6. 기존 자산과 새로 구현한 범위</h2>
   <table>
     <tr><th style="width:24%">구분</th><th>내용</th></tr>
     <tr><td>사용한 기존 자산</td><td>LangChain deepagents 0.7.53(create_deep_agent, 서브에이전트·파일시스템 미들웨어), langchain 1.7(TodoListMiddleware, HumanInTheLoopMiddleware), langgraph(InMemorySaver, Command resume), React·Vite·TypeScript, Playwright, ffmpeg, sherpa-onnx + mimic3 한국어 음성(영상 내레이션)</td></tr>
-    <tr><td>이번에 새로 구현</td><td>에이전트 구성·프롬프트, 커스텀 도구 9종, 규칙 엔진(공고 파싱·근거·diff·초안 점검·렌더링), RulePolicyModel, TraceHandler·기록 형식, 로컬 이벤트 재생기, 예제 데이터 전부, 웹앱 5개 화면, Pages Function, 테스트 20건, 설명서·영상·스크린샷 제작 스크립트</td></tr>
+    <tr><td>이번에 새로 구현</td><td>에이전트 구성·프롬프트, 커스텀 도구 12종(LLM 분석 스키마·변경 검증, 체크리스트 서식 포함), Gemini thought_signature 보존·호출 간격 조절, 규칙 엔진(공고 파싱·근거·diff·초안 점검·렌더링), RulePolicyModel, TraceHandler·기록 형식(llm_usage 포함), 로컬 이벤트 재생기, 예제 데이터 전부, 웹앱 5개 화면, Pages Function(judge·OpenAI 호환 게이트웨이), 테스트 35건(pytest 22 · vitest 13), 설명서·영상·스크린샷 제작 스크립트</td></tr>
   </table>
 
   <h2 style="margin-top:12px">7. 알려진 한계</h2>
   <ul>
-    <li>제출 기록은 규칙 정책 모드(모델 호출 없음)입니다. LLM 모드는 코드만 있고 이 환경에서 실행·검증하지 못했습니다.</li>
+    <li>제출 기록은 실제 LLM(<code>gemini-3.5-flash-lite</code>, Google AI Studio 무료 등급)으로 실행해 검증했습니다. 무료 등급이라 분당 15회 한도가 있어 호출 간격을 두었고 8건에 약 11분·1,009,077 토큰이 걸렸습니다. 규칙 정책 모드(모델 호출 없음)도 보존되어 있어 키가 없으면 같은 그래프가 규칙 엔진으로 재현됩니다.</li>
     <li>공고문 파싱은 정해진 표현(<code>접수 마감:</code>, <code>분량:</code>, <code>파일명 규칙:</code> 등)에 기대며, 형식이 다른 실제 공고문은 놓칠 수 있습니다.</li>
     <li>메일·드라이브 실시간 연동 대신 로컬 이벤트 재생을 씁니다. 외부 전송은 실제로 보내지 않고 outbox에 기록합니다.</li>
     <li>읽기 도구는 PDF와 같은 내용의 쪽 구분 텍스트를 읽습니다. 첨부 용량은 메타데이터의 시뮬레이션 값입니다.</li>
@@ -202,12 +209,13 @@ cd web && npm test                  # vitest 5 passed</pre>
       오케스트레이터가 계획을 세우고 읽기 도구로 원문과 이전 상태를 확인한 뒤, 공고 분석가·초안 검수자·회신 초안 작성자 서브에이전트에게 일을 나눕니다.
       실제로 바뀐 것만 반영하고(중복·변경 없음은 침묵하고 이유만 기록), 필수 서류·쪽수·용량·파일명·블라인드 위반을 근거 인용과 함께 통과/주의/위험으로 알려 주며,
       바로 쓰는 체크리스트·변경점이 표시된 일정표·문의 초안을 만듭니다. 제출 메일·포털 업로드는 승인 카드에서 [승인]하기 전에는 실행되지 않고,
-      [보류]·[거절] 사유까지 모든 단계가 기록됩니다. 제출 기록은 모델 호출 없는 규칙 정책 모드로 만들었음을 기록에 명시했습니다.</p>
+      [보류]·[거절] 사유까지 모든 단계가 기록됩니다. 제출 기록 8건은 실제 LLM(gemini-3.5-flash-lite)이 도구를 호출하며 판단했고(llm_called: true, 총 115회 호출·1,009,077 토큰),
+      모든 기록에 모델명·토큰 사용량·근거·단계가 남아 있습니다.</p>
   </div>
   <table>
     <tr><th>심사 기준</th><th>대응</th></tr>
     <tr><td>실제 유용성 30</td><td>정정·중복·블라인드·실수 제출이라는 실제 위험을 다루고, 결과물을 그대로 복사해 씀</td></tr>
-    <tr><td>판단 정확성 25</td><td>원문·이전 상태를 읽고 근거를 붙임, 실제 변경만 반영, 오탐 방지, 테스트 20건</td></tr>
+    <tr><td>판단 정확성 25</td><td>원문·이전 상태를 읽고 근거를 붙임, 실제 변경만 반영, 오탐 방지, 자가 교정(스키마 검증), 테스트 35건</td></tr>
     <tr><td>작업 완수 20</td><td>8개 이벤트 끝까지 처리, 웹앱·기록·영상·설명서·ZIP</td></tr>
     <tr><td>개인화 15</td><td>목표일 버퍼(3일)·캘린더 충돌·블라인드 엄격 점검(내 이름·소속·학교)·팀명 파일명·회신 말투</td></tr>
     <tr><td>통제·추적 10</td><td>침묵 규칙, HITL 승인 게이트(승인/보류/거절+사유), 단계별 trace·JSON 내보내기·LangSmith 경로</td></tr>

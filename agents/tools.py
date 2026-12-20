@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from typing import Literal
 
@@ -22,6 +23,83 @@ def _j(obj) -> str:
 
 def _now() -> datetime:
     return datetime.fromisoformat(CURRENT.get().event["received_at"])
+
+
+# ---------- LLM 분석 결과 검증(저장 전 스키마 확인) ----------
+_ALLOWED_CHANNELS = {"email", "portal", "unknown"}
+
+
+def _bad_evidence(ev) -> str | None:
+    if not isinstance(ev, dict):
+        return "evidence가 객체가 아니다"
+    if not isinstance(ev.get("doc"), str) or not ev.get("doc"):
+        return "evidence.doc이 없다"
+    if not isinstance(ev.get("page"), int):
+        return "evidence.page가 정수가 아니다"
+    if not isinstance(ev.get("quote"), str) or not ev.get("quote").strip():
+        return "evidence.quote가 비었다"
+    if "line" in ev and ev["line"] is not None and not isinstance(ev["line"], int):
+        return "evidence.line이 정수가 아니다"
+    return None
+
+
+def _validate_fields(fields) -> list[str]:
+    """요구사항 fields 스키마를 검사해 오류 목록을 돌려준다. 빈 목록이면 통과."""
+    errs: list[str] = []
+    if not isinstance(fields, dict):
+        return ["fields가 객체가 아니다"]
+    if "deadline" not in fields:
+        errs.append("fields.deadline이 없다")
+    for key, fld in fields.items():
+        if not isinstance(fld, dict) or "value" not in fld:
+            errs.append(f"fields.{key}에 value가 없다")
+            continue
+        msg = _bad_evidence(fld.get("evidence"))
+        if msg:
+            errs.append(f"fields.{key}.{msg}")
+        v = fld["value"]
+        if key == "deadline":
+            try:
+                datetime.fromisoformat(str(v))
+            except ValueError:
+                errs.append(f"fields.deadline.value가 ISO 8601이 아니다: {v!r}")
+        elif key == "page_limit":
+            if not (isinstance(v, dict) and isinstance(v.get("doc"), str) and isinstance(v.get("pages"), int)):
+                errs.append("fields.page_limit.value는 {doc, pages(정수)}여야 한다")
+        elif key == "size_limit_mb":
+            if not isinstance(v, (int, float)) or isinstance(v, bool):
+                errs.append("fields.size_limit_mb.value는 숫자여야 한다")
+        elif key in ("file_format", "filename_rule", "contact"):
+            if not isinstance(v, str) or not v:
+                errs.append(f"fields.{key}.value는 문자열이어야 한다")
+        elif key == "form_version":
+            if not isinstance(v, str) or not v:
+                errs.append("fields.form_version.value는 문자열이어야 한다")
+        elif key == "destination":
+            if not (isinstance(v, dict) and v.get("channel") in _ALLOWED_CHANNELS and isinstance(v.get("address"), str)):
+                errs.append("fields.destination.value는 {channel: email|portal|unknown, address: 문자열}이어야 한다")
+        elif key in ("blind", "privacy"):
+            if not (isinstance(v, dict) and isinstance(v.get("forbidden"), list) and isinstance(v.get("filename_too"), bool)):
+                errs.append(f"fields.{key}.value는 {{forbidden: 목록, filename_too: true|false}}여야 한다")
+            elif not [x for x in v["forbidden"] if isinstance(x, str) and x.strip()]:
+                errs.append(f"fields.{key}.value.forbidden이 비었다 — 문서에 해당 제한 문구가 없으면 fields에서 '{key}' 항목을 빼라")
+    return errs
+
+
+def _validate_docs(docs) -> list[str]:
+    errs: list[str] = []
+    if not isinstance(docs, list) or not docs:
+        return ["docs가 비어 있다"]
+    for i, d in enumerate(docs):
+        if not isinstance(d, dict) or not isinstance(d.get("name"), str) or not d["name"].strip():
+            errs.append(f"docs[{i}].name이 없다")
+            continue
+        if not isinstance(d.get("required"), bool):
+            errs.append(f"docs[{i}].required가 true/false가 아니다")
+        msg = _bad_evidence(d.get("evidence"))
+        if msg:
+            errs.append(f"docs[{i}].{msg}")
+    return errs
 
 
 # ---------- 읽기 도구 ----------
@@ -89,6 +167,11 @@ def write_requirements(notice_id: str, requirements: dict, applied_changes: list
         source_doc: 근거가 된 문서 경로
         source_hash: 근거 문서의 정규화 해시(중복 판별용으로 처리 목록에 추가)
     """
+    errs = _validate_fields((requirements or {}).get("fields")) + _validate_docs((requirements or {}).get("docs"))
+    if not isinstance(requirements, dict) or not requirements.get("title"):
+        errs.append("requirements.title이 없다")
+    if errs:
+        return _j({"ok": False, "error": "요구사항 형식 오류: " + "; ".join(errs[:8])})
     ctx = CURRENT.get()
     store = load_store()
     before = store["contests"].get(notice_id)
@@ -113,14 +196,133 @@ def write_schedule(highlight_changes: dict[str, list[dict]], status_updates: dic
     """
     ctx = CURRENT.get()
     store = load_store()
+    try:
+        rows = rules.build_schedule(store, _now(), load_json(EXAMPLE / "profile.json"), load_json(EXAMPLE / "calendar.json"),
+                                    highlight_changes)
+    except (KeyError, TypeError, ValueError) as e:
+        return _j({"ok": False, "error": f"일정표를 만들 수 없습니다(저장된 요구사항 형식 확인 필요): {type(e).__name__}: {e}"})
     store["status"].update(status_updates)
     save_store(store)
-    rows = rules.build_schedule(store, _now(), load_json(EXAMPLE / "profile.json"), load_json(EXAMPLE / "calendar.json"),
-                                highlight_changes)
     dump_json(RUNTIME / "schedule.json", rows)
     ctx.deliverables["schedule"] = {"title": "마감·제출 일정표", "markdown": rules.render_schedule(rows), "rows": rows}
     ctx.state_writes.append({"store": "schedule", "status_updates": status_updates, "highlighted": list(highlight_changes)})
     return _j({"ok": True, "rows": len(rows)})
+
+
+# ---------- LLM 모드 보조 도구 ----------
+@tool
+def write_requirements_from_analysis(analysis: dict, source_doc: str, source_hash: str) -> str:
+    """공고 분석가(notice-analyst)가 낸 JSON 분석 결과를 요구사항 저장소에 저장한다.
+
+    LLM이 판단한 추출·비교 결과(analysis)를 받아 기계적으로 저장만 한다. 형식이 틀리면 ok=false와
+    오류 내용을 돌려주니, 그 내용을 보고 분석가를 다시 불러 고친 뒤 다시 호출한다.
+
+    Args:
+        analysis: {notice_id, title, kind, is_new, changes, unchanged, fields, docs}
+        source_doc: 분석한 문서 경로(예: notices/B_nuri_correction_1.txt)
+        source_hash: 그 문서의 정규화 해시(read_document 결과의 hash)
+    """
+    a = analysis if isinstance(analysis, dict) else {}
+    nid = str(a.get("notice_id") or "").strip()
+    title = str(a.get("title") or "").strip()
+    errs: list[str] = []
+    if not nid:
+        errs.append("analysis.notice_id가 없다")
+    if not title:
+        errs.append("analysis.title이 없다")
+    errs += _validate_fields(a.get("fields"))
+    errs += _validate_docs(a.get("docs"))
+    changes = a.get("changes") if isinstance(a.get("changes"), list) else []
+    ctx = CURRENT.get()
+    store = load_store()
+    before = store["contests"].get(nid)
+    # 정정 판정 검증: 이전 상태와 달라진 항목이 있는데 changes가 비어 있으면 저장하지 않고 다시 분석하게 한다.
+    if before and not errs:
+        diff = [k for k, v in a["fields"].items() if k not in before.get("fields", {}) or before["fields"].get(k, {}).get("value") != v.get("value")]
+        old_docs = [d.get("name") for d in before.get("docs", [])]
+        new_docs = [d.get("name") for d in a["docs"]]
+        diff += [f"docs 추가: {n}" for n in new_docs if n not in old_docs] + [f"docs 삭제: {n}" for n in old_docs if n not in new_docs]
+        if not isinstance(changes, list) or len(changes) == 0:
+            if diff:
+                errs.append("이전 상태와 달라진 항목이 있는데 changes가 비었다: " + ", ".join(diff[:10]) + " — 공고 분석가를 다시 불러 변경마다 {field, label, old, new, evidence, old_evidence}를 채워라")
+        else:
+            for i, c in enumerate(changes):
+                if not isinstance(c, dict) or not c.get("label") or _bad_evidence(c.get("evidence")):
+                    errs.append(f"changes[{i}]는 label과 evidence(doc·page·quote)를 가져야 한다")
+                    break
+    if errs:
+        return _j({"ok": False, "error": "분석 결과 형식 오류: " + "; ".join(errs[:10])})
+    kind = a.get("kind") if a.get("kind") in ("notice", "correction", "reannounce") else ("notice" if before is None else "correction")
+    sources = list((before or {}).get("sources", [])) if before else []
+    if not any(s.get("hash") == source_hash for s in sources):
+        sources.append({"doc": source_doc, "hash": source_hash, "kind": kind})
+    requirements = {"notice_id": nid, "title": title, "fields": a["fields"], "docs": a["docs"], "sources": sources}
+    store["contests"][nid] = requirements
+    store["processed"].append({"hash": source_hash, "doc": source_doc, "notice_id": nid, "at": ctx.event["received_at"]})
+    store["status"].setdefault(nid, "준비 중")
+    save_store(store)
+    ctx.state_writes.append({"store": "requirements", "notice_id": nid, "created": before is None,
+                             "changes": [{k: c.get(k) for k in ("label", "old", "new")} for c in changes]})
+    for c in changes:
+        ctx.add_evidence([c.get("evidence"), c.get("old_evidence")], f"{c.get('label')}: {rules.fmt_value(c.get('old'))} → {rules.fmt_value(c.get('new'))}")
+    return _j({"ok": True, "notice_id": nid, "title": title, "created": before is None, "n_changes": len(changes),
+               "n_fields": len(a["fields"]), "n_docs": len(a["docs"])})
+
+
+@tool
+def build_requirement_checklist(notice_id: str, title_suffix: str = "") -> str:
+    """저장된 요구사항으로 '제출 전 체크리스트' 마크다운을 만든다(서식·마감/캘린더 충돌 계산 보조).
+
+    공고 분석가가 추출한 요구사항을 사람이 읽는 체크리스트 문서로 바꾸는 역할만 한다. 판정(추출·변경 비교)은
+    분석가 LLM이 이미 마쳤다. 결과의 title·markdown·evidence를 write_deliverable에 그대로 넘긴다.
+    """
+    ctx = CURRENT.get()
+    store = load_store()
+    req = store["contests"].get(notice_id)
+    if not req:
+        return _j({"ok": False, "error": f"저장된 요구사항이 없습니다: {notice_id}"})
+    try:
+        prof, cal = load_json(EXAMPLE / "profile.json"), load_json(EXAMPLE / "calendar.json")
+        items = rules.requirement_checklist(req, _now(), prof, cal)
+        short = rules.short_title(req["title"]) + (title_suffix or "")
+        md = rules.render_checklist(short, items)
+        ev, seen = [], set()
+        for i in items:
+            for e in i.get("evidence", []):
+                k = (e.get("doc"), e.get("page"), e.get("quote"))
+                if k not in seen:
+                    seen.add(k)
+                    ev.append(e)
+        ctx.add_evidence(ev, f"요구사항 체크리스트 — {short}")
+        return _j({"ok": True, "title": f"제출 전 체크리스트 — {short}", "markdown": md, "evidence": ev})
+    except (KeyError, TypeError, ValueError) as e:
+        return _j({"ok": False, "error": f"체크리스트를 만들 수 없습니다: {type(e).__name__}: {e}"})
+
+
+@tool
+def format_checklist(title: str, items: list[dict]) -> str:
+    """검수자가 낸 항목 목록(items)을 '제출 전 체크리스트' 마크다운으로 서식화한다(판정은 하지 않는다).
+
+    Args:
+        title: 초안 검수자가 낸 제목(공모전 짧은 제목 / 파일명)
+        items: [{id, label, status: pass|warn|risk, detail, evidence}] — 검수자 LLM이 판정한 항목
+    """
+    try:
+        clean = []
+        for i, it in enumerate(items):
+            if not isinstance(it, dict):
+                return _j({"ok": False, "error": f"items[{i}]가 객체가 아니다"})
+            st = it.get("status")
+            if st not in ("pass", "warn", "risk"):
+                return _j({"ok": False, "error": f"items[{i}].status는 pass|warn|risk 중 하나여야 한다: {st!r}"})
+            evs = it.get("evidence") if isinstance(it.get("evidence"), list) else []
+            clean.append({"id": str(it.get("id") or f"item{i + 1}"), "label": str(it.get("label") or ""),
+                          "status": st, "detail": str(it.get("detail") or ""),
+                          "evidence": [e for e in evs if isinstance(e, dict) and e.get("doc") and e.get("quote") is not None and e.get("page") is not None]})
+        t = re.sub(r"^제출 전 체크리스트\s*—\s*", "", str(title or "").strip())
+        return _j({"ok": True, "markdown": rules.render_checklist(t, clean), "summary": rules.summarize(clean)})
+    except (KeyError, TypeError, ValueError) as e:
+        return _j({"ok": False, "error": f"체크리스트 서식 오류: {type(e).__name__}: {e}"})
 
 
 @tool
@@ -173,4 +375,5 @@ def send_submission(notice_id: str, channel: Literal["email", "portal"], destina
 
 READ_TOOLS = [read_document, read_requirements, read_profile, inspect_attachment]
 WRITE_TOOLS = [write_requirements, write_schedule, write_deliverable, write_log]
-ORCHESTRATOR_TOOLS = [read_document, read_requirements, read_profile, *WRITE_TOOLS, send_submission]
+ORCHESTRATOR_TOOLS = [read_document, read_requirements, read_profile, write_requirements_from_analysis,
+                      build_requirement_checklist, format_checklist, *WRITE_TOOLS, send_submission]
