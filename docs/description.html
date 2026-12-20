@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>서류지기 — 작품 설명서</title>
 <style>
-  @page { size: A4; margin: 16mm 15mm 16mm; }
-  body { font-family: "Noto Sans CJK KR", "NanumGothic", sans-serif; font-size: 9.6pt; line-height: 1.55; color: #18202f; margin: 0; }
+  @page { size: A4; margin: 14mm 15mm 14mm; }
+  body { font-family: "Noto Sans CJK KR", "NanumGothic", sans-serif; font-size: 9.3pt; line-height: 1.5; color: #18202f; margin: 0; }
   h1 { font-size: 30pt; margin: 0; letter-spacing: .02em; }
   h2 { font-size: 15pt; border-bottom: 2px solid #2f5bea; padding-bottom: 3px; margin: 0 0 8px; }
   h3 { font-size: 11.5pt; margin: 12px 0 4px; }
@@ -48,7 +48,7 @@
   <table style="margin-top:14px">
     <tr><th style="width:28%">웹앱(배포됨)</th><td>https://contest-doc-agent.pages.dev — 로그인·결제·API 키 없이 예시 시나리오 체험 (Cloudflare Pages · Workers AI 「AI 판정」 연결 확인)</td></tr>
     <tr><th>GitHub(고정 커밋)</th><td>https://github.com/138707805/contest-doc-agent/tree/{{COMMIT}}</td></tr>
-    <tr><th>데모 영상</th><td><code>docs/demo.mp4</code> (2분 53초, 1920×1080, 한국어 내레이션·자막)</td></tr>
+    <tr><th>데모 영상</th><td><code>docs/demo.mp4</code> (2분 51초, 1920×1080, 한국어 내레이션·자막)</td></tr>
     <tr><th>실행 기록</th><td><code>records/c1~c8.json</code> (행동 3 · 침묵 2 · 거절 1 · 보류 1 · 승인 실행 1) — 모두 실제 LLM 실행 <code>llm_called: true</code> (gemini-3.5-flash-lite, 총 115회 호출 · 1,009,077 토큰)</td></tr>
   </table>
   <div class="box warn" style="margin-top:14px">
@@ -151,7 +151,6 @@
 27 orchestrator tool      write_log  {"decision": "rejected", "reason": "사용자가 [거절] → send_submission 미실행 …"}
 "executed_external_actions": []   "mode": {"engine": "llm", "model": "gemini-3.5-flash-lite", "llm_called": true}
 "llm_usage": {"calls": 15, "total_tokens": 136185, "models": ["gemini-3.5-flash-lite"]}</pre>
-  <img class="full" src="screens/02-inbox-correction.png" style="height:56mm;object-fit:cover;object-position:top">
 </section>
 
 <section class="page">

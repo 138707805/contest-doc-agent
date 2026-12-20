@@ -7,14 +7,20 @@
   "competition": "2026 LangChain Personal Agent Hackathon (https://aifactory.space/ko/competitions/9326)",
   "summary": "공모전·해커톤을 여러 개 동시에 준비하는 1인 참가자를 위한 Deep Agents 비서. 공고문·정정 공지·초안·제출 요청이 오면 원문과 이전 상태를 읽고, 실제로 바뀐 것만 반영(중복·변경 없음은 침묵+이유 기록)하며, 요구사항 대조 체크리스트·변경점 일정표·근거 붙은 문의 초안을 만들고, 외부 제출은 승인 카드에서 [승인]한 뒤에만 실행한다.",
   "repository": "https://github.com/138707805/contest-doc-agent",
-  "commit": "e52b7126b2fe0cc4c73729613a0e6312655b8b46",
-  "commit_url": "https://github.com/138707805/contest-doc-agent/tree/e52b7126b2fe0cc4c73729613a0e6312655b8b46",
+  "commit": "68e8c78034231cdf442fdddd56e5dc1e9b249c04",
+  "commit_url": "https://github.com/138707805/contest-doc-agent/tree/68e8c78034231cdf442fdddd56e5dc1e9b249c04",
   "commit_note": "commit은 코드·데이터·기록·데모 영상·배포 화면이 고정된 커밋. 이 해시를 담는 설명서 PDF·submission.json·제출용 ZIP(소스 포함)은 바로 다음 커밋에서 갱신됨",
   "demo_url": "https://contest-doc-agent.pages.dev",
   "execution_mode": {
-    "engine": "rule-policy",
-    "llm_called": false,
-    "note": "deepagents 그래프·서브에이전트·도구·승인 인터럽트는 실제 실행, LLM 판단 자리는 결정적 규칙 엔진 정책(모델 호출 없음). OPENAI_API_KEY 설정 시 OpenAI 호환 LLM 코드 경로 있음(미검증)."
+    "engine": "llm",
+    "llm_called": true,
+    "model": "gemini-3.5-flash-lite",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "calls": 115,
+    "total_tokens": 1009077,
+    "prompt_tokens": 970289,
+    "completion_tokens": 38788,
+    "note": "실제 LLM(Google AI Studio Gemini API 무료 등급, OpenAI 호환 엔드포인트)이 Deep Agents 도구 호출과 판단을 수행. 모든 기록에 llm_called: true 및 llm_usage(호출별 모델명·토큰·응답 시간) 포함. API 키가 없으면 같은 그래프가 규칙 정책 모델(RulePolicyModel)로 돌아감."
   },
   "documents": {
     "description_pdf": {
@@ -23,8 +29,8 @@
     },
     "demo_video": {
       "path": "docs/demo.mp4",
-      "duration_sec": 173.6,
-      "size_bytes": 23200090,
+      "duration_sec": 171.4,
+      "size_bytes": 21939121,
       "codecs": [
         "h264",
         "aac"
