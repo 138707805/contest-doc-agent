@@ -61,7 +61,7 @@ music = (f"sine=f=130.81:d={total}[m1];sine=f=164.81:d={total}[m2];sine=f=196:d=
          f"[m1][m2][m3][m4]amix=inputs=4,tremolo=f=0.25:d=0.5,lowpass=f=900,volume=0.11,aresample=48000,"
          f"afade=t=in:d=3,afade=t=out:st={total - 4}:d=4[mus]")
 filters.append(music)
-filters.append(f"{''.join(labels)}amix=inputs={n}:normalize=0,volume=1.6[nar]")
+filters.append(f"{''.join(labels)}amix=inputs={n}:normalize=0,volume=1.15[nar]")
 filters.append("[nar][mus]amix=inputs=2:normalize=0,alimiter=limit=0.95[aout]")
 filters.append(f"[0:v]trim=start={lead:.3f},setpts=PTS-STARTPTS,fps=30,scale=1920:1080:flags=lanczos,setsar=1,ass={vdir / 'subs.ass'}[vout]")
 cmd = ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(filters), "-map", "[vout]", "-map", "[aout]",

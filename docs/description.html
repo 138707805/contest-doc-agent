@@ -48,7 +48,7 @@
   <table style="margin-top:14px">
     <tr><th style="width:28%">웹앱(배포됨)</th><td>https://contest-doc-agent.pages.dev — 로그인·결제·API 키 없이 예시 시나리오 체험 (Cloudflare Pages · Workers AI 「AI 판정」 연결 확인)</td></tr>
     <tr><th>GitHub(고정 커밋)</th><td>https://github.com/138707805/contest-doc-agent/tree/{{COMMIT}}</td></tr>
-    <tr><th>데모 영상</th><td><code>docs/demo.mp4</code> (2분 51초, 1920×1080, 한국어 내레이션·자막)</td></tr>
+    <tr><th>데모 영상</th><td><code>docs/demo.mp4</code> (2분 55초, 1920×1080, 한국어 내레이션·자막)</td></tr>
     <tr><th>실행 기록</th><td><code>records/c1~c8.json</code> (행동 3 · 침묵 2 · 거절 1 · 보류 1 · 승인 실행 1) — 모두 실제 LLM 실행 <code>llm_called: true</code> (gemini-3.5-flash-lite, 총 115회 호출 · 1,009,077 토큰)</td></tr>
   </table>
   <div class="box warn" style="margin-top:14px">
@@ -184,7 +184,7 @@ OPENAI_MODEL=gemini-3.5-flash-lite python -m agents.run --all</pre>
   <h2 style="margin-top:12px">6. 기존 자산과 새로 구현한 범위</h2>
   <table>
     <tr><th style="width:24%">구분</th><th>내용</th></tr>
-    <tr><td>사용한 기존 자산</td><td>LangChain deepagents 0.7.53(create_deep_agent, 서브에이전트·파일시스템 미들웨어), langchain 1.7(TodoListMiddleware, HumanInTheLoopMiddleware), langgraph(InMemorySaver, Command resume), React·Vite·TypeScript, Playwright, ffmpeg, sherpa-onnx + mimic3 한국어 음성(영상 내레이션)</td></tr>
+    <tr><td>사용한 기존 자산</td><td>LangChain deepagents 0.7.53(create_deep_agent, 서브에이전트·파일시스템 미들웨어), langchain 1.7(TodoListMiddleware, HumanInTheLoopMiddleware), langgraph(InMemorySaver, Command resume), React·Vite·TypeScript, Playwright, ffmpeg, 자연스러운 한국어 음성 TTS(영상 내레이션 보이스 <code>ko-kr-podcaster-9</code>)</td></tr>
     <tr><td>이번에 새로 구현</td><td>에이전트 구성·프롬프트, 커스텀 도구 12종(LLM 분석 스키마·변경 검증, 체크리스트 서식 포함), Gemini thought_signature 보존·호출 간격 조절, 규칙 엔진(공고 파싱·근거·diff·초안 점검·렌더링), RulePolicyModel, TraceHandler·기록 형식(llm_usage 포함), 로컬 이벤트 재생기, 예제 데이터 전부, 웹앱 5개 화면, Pages Function(judge·OpenAI 호환 게이트웨이), 테스트 35건(pytest 22 · vitest 13), 설명서·영상·스크린샷 제작 스크립트</td></tr>
   </table>
 
@@ -195,7 +195,7 @@ OPENAI_MODEL=gemini-3.5-flash-lite python -m agents.run --all</pre>
     <li>메일·드라이브 실시간 연동 대신 로컬 이벤트 재생을 씁니다. 외부 전송은 실제로 보내지 않고 outbox에 기록합니다.</li>
     <li>읽기 도구는 PDF와 같은 내용의 쪽 구분 텍스트를 읽습니다. 첨부 용량은 메타데이터의 시뮬레이션 값입니다.</li>
     <li>웹앱 받은함·승인 카드는 기록 재생이며, 승인 버튼은 브라우저 세션 기록만 바꿉니다. 「내 문서 점검」만 실시간 점검합니다.</li>
-    <li>Cloudflare Pages에 배포해 https://contest-doc-agent.pages.dev 에서 열립니다(Workers AI 「AI 판정」 연결 확인). 데모 영상은 이 배포 주소 화면을 Playwright로 조작·녹화했습니다. 영상 내레이션은 합성 음성이라 억양이 기계적입니다.</li>
+    <li>Cloudflare Pages에 배포해 https://contest-doc-agent.pages.dev 에서 열립니다(Workers AI 「AI 판정」 연결 확인). 데모 영상은 이 배포 주소 화면을 Playwright로 조작·녹화했고, 내레이션은 자연스러운 한국어 음성 TTS(<code>ko-kr-podcaster-9</code>)로 입혔습니다.</li>
   </ul>
 
 </section>

@@ -11,7 +11,7 @@
 외부 제출은 사람이 승인한 뒤에만 실행**하는 개인 에이전트입니다. 바뀐 것이 없거나 중복이면 아무것도 하지 않고 이유만 기록합니다.
 
 - 웹앱(배포됨): https://contest-doc-agent.pages.dev — 로그인·결제·API 키 없이 예시 시나리오를 바로 체험 (Cloudflare Pages, Workers AI 「내 문서 점검」 AI 판정 연결 확인)
-- 데모 영상: [`docs/demo.mp4`](docs/demo.mp4) (2분 51초, 1920×1080, 한국어 내레이션·자막)
+- 데모 영상: [`docs/demo.mp4`](docs/demo.mp4) (2분 55초, 1920×1080, 한국어 내레이션·자막)
 - 설명서: [`docs/description.pdf`](docs/description.pdf)
 - 제출용 ZIP: [`submission/contest-doc-agent-submission.zip`](submission/contest-doc-agent-submission.zip)
 
@@ -33,7 +33,7 @@
 | 실행 기록 8건 | [`records/`](records) — 행동 3 · 침묵 2(중복·변경 없음) · 거절 1 · 보류 1 · 승인 실행 1, 모두 실제 LLM 실행(`llm_called: true`, `llm_usage` 포함) |
 | 예제 데이터(전부 가상) | [`example/`](example) — 공고문 3종(원문 txt+PDF), 정정·재안내·중복 공지, 초안 3종, 사용자 프로필·캘린더, 이벤트 8건 |
 | 설명서 PDF | [`docs/description.pdf`](docs/description.pdf) (원본 HTML `docs/description.html`) |
-| 데모 영상 | [`docs/demo.mp4`](docs/demo.mp4), 제작 스크립트 `scripts/record_demo.cjs` · `scripts/build_video.py` |
+| 데모 영상 | [`docs/demo.mp4`](docs/demo.mp4), 제작 스크립트 `scripts/record_demo.cjs` · `scripts/build_video.py` (내레이션은 자연스러운 한국어 음성 TTS 보이스 `ko-kr-podcaster-9`로 생성) |
 | 화면 스크린샷 | [`docs/screens/`](docs/screens) |
 | 테스트 | `tests/`(pytest 22건, 실제 LLM 기록 검증 포함), `web/src/lib/*.test.ts`(vitest 13건) |
 
@@ -133,7 +133,7 @@ Cloudflare Pages 배포: `web/`를 프로젝트 루트로, 빌드 명령 `npm ru
 
 ## 범위 — 기존 자산과 새로 구현한 것
 
-- 사용한 기존 자산: LangChain `deepagents`(0.7.53), `langchain`/`langgraph`(HumanInTheLoop 미들웨어, InMemorySaver), React·Vite, Playwright, ffmpeg, sherpa-onnx + mimic3 한국어 음성(영상 내레이션용, 저장소에 포함하지 않음).
+- 사용한 기존 자산: LangChain `deepagents`(0.7.53), `langchain`/`langgraph`(HumanInTheLoop 미들웨어, InMemorySaver), React·Vite, Playwright, ffmpeg, 자연스러운 한국어 음성 TTS(영상 내레이션용 보이스 `ko-kr-podcaster-9`, 음성 파일은 저장소에 포함하지 않음).
 - 이번에 새로 만든 것: 이 저장소의 모든 코드·예제 데이터·기록·문서(에이전트 구성과 프롬프트, 커스텀 도구, 규칙 엔진, 정책 모델, trace 기록기, 웹앱 5개 화면, Pages Function, 영상·PDF 제작 스크립트, 테스트).
 
 ## 알려진 한계
@@ -144,4 +144,3 @@ Cloudflare Pages 배포: `web/`를 프로젝트 루트로, 빌드 명령 `npm ru
 4. **PDF 직접 해석 안 함**: 읽기 도구는 PDF와 같은 내용을 쪽 구분자로 저장한 `.txt`를 읽습니다. 첨부 용량은 메타데이터의 시뮬레이션 값입니다.
 5. **웹앱은 기록 재생**: 받은함·승인 카드는 `records/`를 재생하며, 승인 카드 버튼은 브라우저 세션 기록만 바꿉니다(그래프 재실행 아님). 「내 문서 점검」만 붙여넣은 텍스트를 실시간으로 점검합니다.
 6. **Cloudflare Pages 배포됨**: https://contest-doc-agent.pages.dev — 프로젝트 `contest-doc-agent`, `[ai]` 바인딩 연결과 「AI 판정」 Workers AI 응답을 확인했습니다. (구 모델 `llama-3.1-8b-instruct`가 2026-05-30 폐기되어 2026-12-20에 무료 모델 폴백 체인으로 교체·재배포)
-7. 영상 내레이션은 오프라인 합성 음성(mimic3 KSS low)이라 억양이 기계적입니다.

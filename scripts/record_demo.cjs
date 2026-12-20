@@ -8,7 +8,7 @@ const path = require("path");
 const [base = "http://localhost:4173/", narrDir, outDir] = process.argv.slice(2);
 const script = JSON.parse(fs.readFileSync(path.join(__dirname, "demo_script.json"), "utf-8"));
 const durs = JSON.parse(fs.readFileSync(path.join(narrDir, "durations.json"), "utf-8"));
-const PAD = { title: 3.2, outro: 4.0 };
+const PAD = { title: 2.8, outro: 3.2 };
 
 const CURSOR = `
   addEventListener('DOMContentLoaded', () => {
@@ -97,7 +97,7 @@ const OUTRO = card(`<div style="font-size:90px">📁</div><h1 style="font-size:8
   const timings = [];
   for (const s of script) {
     const start = (Date.now() - t0) / 1000;
-    const dur = durs[s.id] + (PAD[s.id] ?? 2.0);
+    const dur = durs[s.id] + (PAD[s.id] ?? 1.5);
     const act = ACT[s.id]().catch((e) => console.error("action failed", s.id, e.message));
     await Promise.all([act, sleep(dur * 1000)]);
     const end = (Date.now() - t0) / 1000;
