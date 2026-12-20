@@ -1,7 +1,7 @@
 # 서류지기 — 공모전·제출 서류 관리 개인 비서 (LangChain Deep Agents)
 
 > GitHub: https://github.com/138707805/contest-doc-agent  
-> 고정 커밋: `68e8c78034231cdf442fdddd56e5dc1e9b249c04` (https://github.com/138707805/contest-doc-agent/tree/68e8c78034231cdf442fdddd56e5dc1e9b249c04)  
+> 고정 커밋: `cf34f35b495c0e65ce92d19c21866f53b098e6c1` (https://github.com/138707805/contest-doc-agent/tree/cf34f35b495c0e65ce92d19c21866f53b098e6c1)  
 > 이 ZIP에는 소스 코드(`agents/`, `web/`, `scripts/`, `tests/`, `requirements.txt`)와 실행 데이터(`example/`, `records/`)가 모두 들어 있습니다.
 
 2026 LangChain Personal Agent Hackathon 출품작 · 팀 **이범용**(1인)
