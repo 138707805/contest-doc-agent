@@ -6,7 +6,7 @@
 **원문과 이전 상태를 읽고 → 실제로 바뀐 것만 반영하고 → 요구사항과 대조해 → 근거 붙은 결과물을 만들고 →
 외부 제출은 사람이 승인한 뒤에만 실행**하는 개인 에이전트입니다. 바뀐 것이 없거나 중복이면 아무것도 하지 않고 이유만 기록합니다.
 
-- 웹앱(배포 예정 주소): https://contest-doc-agent.pages.dev — 로그인·결제·API 키 없이 예시 시나리오를 바로 체험
+- 웹앱(배포됨): https://contest-doc-agent.pages.dev — 로그인·결제·API 키 없이 예시 시나리오를 바로 체험 (Cloudflare Pages, Workers AI 「내 문서 점검」 AI 판정 연결 확인)
 - 데모 영상: [`docs/demo.mp4`](docs/demo.mp4) (2분 45초, 1920×1080, 한국어 내레이션·자막)
 - 설명서: [`docs/description.pdf`](docs/description.pdf)
 - 제출용 ZIP: [`submission/contest-doc-agent-submission.zip`](submission/contest-doc-agent-submission.zip)
@@ -74,7 +74,7 @@ cd web && npm run preview
 cd web && npm test
 ```
 Cloudflare Pages 배포: `web/`를 프로젝트 루트로, 빌드 명령 `npm run build`, 출력 `dist`. `wrangler.toml`의 `[ai] binding = "AI"`가 연결되면
-「내 문서 점검」의 AI 판정 버튼이 Workers AI(`@cf/meta/llama-3.1-8b-instruct`)를 부르고, 없으면 안내 문구와 함께 브라우저 규칙 점검 결과만 보여 줍니다.
+「내 문서 점검」의 AI 판정 버튼이 Workers AI(`@cf/meta/llama-3.3-70b-instruct-fp8-fast` 우선, 무료 모델 폴백 체인)를 부르고, 없으면 안내 문구와 함께 브라우저 규칙 점검 결과만 보여 줍니다.
 
 ## 이벤트 사례(로컬 이벤트 재생)
 
@@ -128,5 +128,5 @@ Cloudflare Pages 배포: `web/`를 프로젝트 루트로, 빌드 명령 `npm ru
 3. **실시간 연동 없음**: 메일·드라이브를 직접 감시하지 않고 로컬 이벤트 파일을 재생합니다. 외부 전송은 실제로 보내지 않고 `runtime/outbox/`에 기록합니다.
 4. **PDF 직접 해석 안 함**: 읽기 도구는 PDF와 같은 내용을 쪽 구분자로 저장한 `.txt`를 읽습니다. 첨부 용량은 메타데이터의 시뮬레이션 값입니다.
 5. **웹앱은 기록 재생**: 받은함·승인 카드는 `records/`를 재생하며, 승인 카드 버튼은 브라우저 세션 기록만 바꿉니다(그래프 재실행 아님). 「내 문서 점검」만 붙여넣은 텍스트를 실시간으로 점검합니다.
-6. **Cloudflare 배포는 하지 않음**: `wrangler.toml`과 빌드 산출물까지 준비했고, 배포 주소는 예정 주소입니다.
+6. **Cloudflare Pages 배포됨**: https://contest-doc-agent.pages.dev — 프로젝트 `contest-doc-agent`, `[ai]` 바인딩 연결과 「AI 판정」 Workers AI 응답을 확인했습니다. (구 모델 `llama-3.1-8b-instruct`가 2026-05-30 폐기되어 2026-12-20에 무료 모델 폴백 체인으로 교체·재배포)
 7. 영상 내레이션은 오프라인 합성 음성(mimic3 KSS low)이라 억양이 기계적입니다.

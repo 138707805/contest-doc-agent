@@ -46,7 +46,7 @@
       근거 붙은 체크리스트·일정표·문의 초안을 만들며, 외부 제출은 사람이 승인한 뒤에만 실행하는 개인 에이전트.</p>
   </div>
   <table style="margin-top:14px">
-    <tr><th style="width:28%">웹앱(배포 예정 주소)</th><td>https://contest-doc-agent.pages.dev — 로그인·결제·API 키 없이 예시 시나리오 체험</td></tr>
+    <tr><th style="width:28%">웹앱(배포됨)</th><td>https://contest-doc-agent.pages.dev — 로그인·결제·API 키 없이 예시 시나리오 체험 (Cloudflare Pages · Workers AI 「AI 판정」 연결 확인)</td></tr>
     <tr><th>GitHub(고정 커밋)</th><td>https://github.com/138707805/contest-doc-agent/tree/{{COMMIT}}</td></tr>
     <tr><th>데모 영상</th><td><code>docs/demo.mp4</code> (2분 45초, 1920×1080, 한국어 내레이션·자막)</td></tr>
     <tr><th>실행 기록</th><td><code>records/c1~c8.json</code> (행동 3 · 침묵 2 · 거절 1 · 보류 1 · 승인 실행 1)</td></tr>
@@ -189,7 +189,7 @@ cd web && npm test                  # vitest 5 passed</pre>
     <li>메일·드라이브 실시간 연동 대신 로컬 이벤트 재생을 씁니다. 외부 전송은 실제로 보내지 않고 outbox에 기록합니다.</li>
     <li>읽기 도구는 PDF와 같은 내용의 쪽 구분 텍스트를 읽습니다. 첨부 용량은 메타데이터의 시뮬레이션 값입니다.</li>
     <li>웹앱 받은함·승인 카드는 기록 재생이며, 승인 버튼은 브라우저 세션 기록만 바꿉니다. 「내 문서 점검」만 실시간 점검합니다.</li>
-    <li>Cloudflare Pages 배포는 설정·빌드까지 준비했고, 주소는 배포 예정 주소입니다. 영상 내레이션은 합성 음성이라 억양이 기계적입니다.</li>
+    <li>Cloudflare Pages에 배포해 https://contest-doc-agent.pages.dev 에서 열립니다(Workers AI 「AI 판정」 연결 확인). 영상 내레이션은 합성 음성이라 억양이 기계적입니다.</li>
   </ul>
 
 </section>
