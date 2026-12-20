@@ -19,7 +19,7 @@
   "documents": {
     "description_pdf": {
       "path": "docs/description.pdf",
-      "pages": 8
+      "pages": 7
     },
     "demo_video": {
       "path": "docs/demo.mp4",
