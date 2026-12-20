@@ -32,7 +32,7 @@ sub = {
     "repository": "https://github.com/138707805/contest-doc-agent",
     "commit": commit,
     "commit_url": f"https://github.com/138707805/contest-doc-agent/tree/{commit}",
-    "commit_note": "commit은 코드·데이터·기록·데모 영상·배포 대응(Workers AI 폴백 체인)이 고정된 커밋. 이 해시를 담는 설명서 PDF·submission.json·ZIP은 바로 다음 커밋에서 갱신됨",
+    "commit_note": "commit은 코드·데이터·기록·데모 영상·배포 화면이 고정된 커밋. 이 해시를 담는 설명서 PDF·submission.json·제출용 ZIP(소스 포함)은 바로 다음 커밋에서 갱신됨",
     "demo_url": "https://contest-doc-agent.pages.dev",
     "execution_mode": {"engine": "rule-policy", "llm_called": False,
                        "note": "deepagents 그래프·서브에이전트·도구·승인 인터럽트는 실제 실행, LLM 판단 자리는 결정적 규칙 엔진 정책(모델 호출 없음). "
@@ -55,10 +55,23 @@ if old.exists():
 (ROOT / "submission" / "submission.json").write_text(json.dumps(sub, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 zpath = ROOT / "submission" / "contest-doc-agent-submission.zip"
-files = [pdf, ROOT / "docs" / "demo.mp4", ROOT / "README.md", ROOT / "submission" / "submission.json",
-         *sorted(p for p in (ROOT / "example").rglob("*") if p.is_file()), *records]
+# ZIP 단독으로도 pip install -r requirements.txt · python -m agents.run --all 이 되도록 소스 전체를 담는다.
+# (node_modules·.git·runtime·dist·캐시·ZIP 자신은 제외)
+EXCLUDE_DIRS = {".git", "node_modules", "venv", ".venv", "runtime", "__pycache__", ".pytest_cache", "dist", ".wrangler"}
+EXCLUDE_FILES = {zpath.resolve(), (ROOT / "web" / "tsconfig.tsbuildinfo").resolve()}
+files = []
+for f in sorted(ROOT.rglob("*")):
+    if not f.is_file():
+        continue
+    rel = f.relative_to(ROOT)
+    if any(part in EXCLUDE_DIRS for part in rel.parts):
+        continue
+    if f.resolve() in EXCLUDE_FILES or f.suffix == ".pyc":
+        continue
+    files.append(f)
 with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
     for f in files:
-        arc = "submission.json" if f.name == "submission.json" else str(f.relative_to(ROOT))
+        rel = str(f.relative_to(ROOT))
+        arc = "submission.json" if rel == "submission/submission.json" else rel
         z.write(f, f"contest-doc-agent-submission/{arc}")
 print(f"{zpath.relative_to(ROOT)} · {len(files)} files · {zpath.stat().st_size / 1e6:.1f}MB · PDF {pages}쪽 · 영상 {dur:.1f}s")

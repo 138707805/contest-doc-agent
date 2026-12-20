@@ -88,7 +88,7 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 1re
 .st-approval_request, .st-approval_decision { background: #fdecec !important; } .st-final { background: #e8f6ee !important; }
 .sico { width: 1.3rem; text-align: center; }
 .shead { font-size: .78rem; } .agent { font-weight: 700; } .stype { color: var(--muted); }
-.ssum { word-break: break-all; }
+.ssum { word-break: break-all; white-space: pre-wrap; }
 @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .todos { list-style: none; padding: 0; margin: 0; font-size: .9rem; }
 .todos li { padding: .15rem 0; } .todos .completed { color: var(--pass); } .todos .in_progress { color: var(--brand); font-weight: 700; } .todos .pending { color: var(--muted); }

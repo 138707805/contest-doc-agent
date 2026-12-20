@@ -7,7 +7,7 @@
 외부 제출은 사람이 승인한 뒤에만 실행**하는 개인 에이전트입니다. 바뀐 것이 없거나 중복이면 아무것도 하지 않고 이유만 기록합니다.
 
 - 웹앱(배포됨): https://contest-doc-agent.pages.dev — 로그인·결제·API 키 없이 예시 시나리오를 바로 체험 (Cloudflare Pages, Workers AI 「내 문서 점검」 AI 판정 연결 확인)
-- 데모 영상: [`docs/demo.mp4`](docs/demo.mp4) (2분 45초, 1920×1080, 한국어 내레이션·자막)
+- 데모 영상: [`docs/demo.mp4`](docs/demo.mp4) (2분 53초, 1920×1080, 한국어 내레이션·자막)
 - 설명서: [`docs/description.pdf`](docs/description.pdf)
 - 제출용 ZIP: [`submission/contest-doc-agent-submission.zip`](submission/contest-doc-agent-submission.zip)
 

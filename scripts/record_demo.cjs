@@ -43,7 +43,7 @@ const PROBLEM = card(`<h2 style="margin-bottom:10px">사용자 — 물리학과 
 const OUTRO = card(`<div style="font-size:90px">📁</div><h1 style="font-size:80px">서류지기</h1>
   <div class="big">✅ 바뀐 것만 반영 &nbsp; 🔎 근거(문서·쪽·인용) &nbsp; 🛂 승인 전 전송 금지 &nbsp; 🧾 전 과정 기록</div>
   <p class="muted" style="margin-top:40px;font-size:30px">github.com/138707805/contest-doc-agent · contest-doc-agent.pages.dev<br>
-  기록 실행 모드: Deep Agents 그래프 + 규칙 엔진 정책(모델 호출 없음) · OPENAI_API_KEY 설정 시 OpenAI 호환 LLM으로 교체</p>
+  기록 실행 모드: Deep Agents 그래프 + 규칙 엔진 정책(모델 호출 없음) · OpenAI 호환 LLM 경로는 구현만 함(미검증)</p>
   <span class="tag" style="background:#15803d;margin-top:20px">팀 이범용 (1인)</span>`);
 
 (async () => {
@@ -52,6 +52,10 @@ const OUTRO = card(`<div style="font-size:90px">📁</div><h1 style="font-size:8
     recordVideo: { dir: outDir, size: { width: 1600, height: 900 } } });
   await ctx.addInitScript(CURSOR);
   const page = await ctx.newPage();
+  // 녹화는 newPage 때부터 시작되므로, 제목 카드를 먼저 띄워 둔 뒤 t0를 잡는다.
+  // newPage 동안의 빈 화면(흰 화면)은 build_video.py가 첫 어두운 프레임 앞을 잘라낸다.
+  await page.setContent(TITLE);
+  await page.waitForTimeout(250);
   const t0 = Date.now();
   const sleep = (ms) => page.waitForTimeout(ms);
   const go = async (hash) => { await page.goto(base + hash); await page.waitForSelector("main .card"); await sleep(400); };
@@ -72,7 +76,7 @@ const OUTRO = card(`<div style="font-size:90px">📁</div><h1 style="font-size:8
   const type = async (sel, text) => { await click(sel); await page.keyboard.type(text, { delay: 35 }); };
 
   const ACT = {
-    title: async () => content(TITLE),
+    title: async () => { /* t0 전에 이미 표시해 둔 제목 카드 */ },
     problem: async () => content(PROBLEM),
     dashboard: async () => { await go("#/dashboard"); await sleep(2500); await scrollTo(".sched", "center"); await sleep(1200); await click(".timeline-picker button:nth-of-type(1)"); await sleep(1500); await click(".timeline-picker button:nth-of-type(2)"); },
     c1_play: async () => { await go("#/inbox/c1"); await sleep(600); await click('[data-testid="play"]'); },

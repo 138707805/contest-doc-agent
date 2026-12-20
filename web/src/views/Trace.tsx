@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AGENT_KO, DECISION, clearLog, download, useLog } from "../lib/data";
+import { formatStepSummary } from "../lib/stepSummary";
 import type { Index, Rec } from "../types";
 
 export default function Trace({ index, records, sel }: { index: Index; records: Rec[]; sel?: string }) {
@@ -39,7 +40,7 @@ export default function Trace({ index, records, sel }: { index: Index; records: 
         <p className="muted">모드: {rec.mode.label} · {rec.mode.framework} · LangSmith: {rec.langsmith.enabled ? `사용(${rec.langsmith.project})` : rec.langsmith.note}</p>
         {rec.mode.note && <p className="muted small">{rec.mode.note}</p>}
         {tab === "steps" && <div className="tablewrap"><table className="md"><thead><tr><th>#</th><th>ms</th><th>에이전트</th><th>유형</th><th>이름</th><th>내용</th></tr></thead>
-          <tbody>{rec.deep_agents.steps.map((s) => <tr key={s.i}><td>{s.i}</td><td>{s.t_ms}</td><td>{AGENT_KO[s.agent] ?? s.agent}</td><td>{s.type}</td><td><code>{s.name}</code></td><td className="clip">{s.summary}</td></tr>)}</tbody></table></div>}
+          <tbody>{rec.deep_agents.steps.map((s) => <tr key={s.i}><td>{s.i}</td><td>{s.t_ms}</td><td>{AGENT_KO[s.agent] ?? s.agent}</td><td>{s.type}</td><td><code>{s.name}</code></td><td className="clip ssum">{formatStepSummary(s)}</td></tr>)}</tbody></table></div>}
         {tab === "tools" && <div className="tablewrap"><table className="md"><thead><tr><th>에이전트</th><th>도구</th><th>인자</th><th>결과(앞부분)</th></tr></thead>
           <tbody>{rec.tool_calls.map((t, i) => <tr key={i}><td>{AGENT_KO[t.agent] ?? t.agent}</td><td><code>{t.name}</code></td><td className="clip mono">{JSON.stringify(t.args).slice(0, 220)}</td><td className="clip mono">{(t.result_preview ?? t.error ?? "").slice(0, 220)}</td></tr>)}</tbody></table></div>}
         {tab === "evidence" && <ul className="evtable">{rec.evidence.map((e, i) => <li key={i}><span className="mono muted">{e.doc} · {e.page}쪽 {e.line ? `${e.line}행` : ""}</span> 「{e.quote}」 <small className="muted">→ {e.claim}</small></li>)}</ul>}

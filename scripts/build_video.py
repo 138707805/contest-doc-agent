@@ -10,8 +10,28 @@ from pathlib import Path
 vdir, ndir, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 script = {s["id"]: s for s in json.loads((Path(__file__).parent / "demo_script.json").read_text(encoding="utf-8"))}
 timings = json.loads((vdir / "timings.json").read_text())
+
+
+def detect_lead(raw: Path) -> float:
+    """녹화 시작 직후의 빈 화면(흰 화면) 길이를 찾는다. 첫 장면(제목 카드)은 어두운 배경이다."""
+    w, h, fps = 64, 36, 30
+    proc = subprocess.run(["ffmpeg", "-v", "error", "-t", "5", "-i", str(raw),
+                           "-vf", f"fps={fps},scale={w}:{h},format=gray", "-f", "rawvideo", "-"], capture_output=True)
+    buf, frame = proc.stdout, w * h
+    for idx in range(len(buf) // frame):
+        if sum(buf[idx * frame:(idx + 1) * frame]) / frame < 160:
+            return max(0.0, idx / fps - 0.02)
+    return 0.0
+
+
+lead = detect_lead(vdir / "raw.webm")
+if lead > 0:
+    for t in timings:
+        t["start"] = round(max(0.0, t["start"] - lead), 3)
+        t["end"] = round(max(0.0, t["end"] - lead), 3)
 total = timings[-1]["end"]
 assert 150 <= total <= 179, f"영상 길이 {total:.1f}s — 2:30~2:59 범위를 벗어남"
+print(f"앞부분 빈 화면 {lead:.2f}s 제거 → 시작 0.00s, 총 {total:.1f}s")
 
 
 def ts(t: float) -> str:
@@ -43,7 +63,7 @@ music = (f"sine=f=130.81:d={total}[m1];sine=f=164.81:d={total}[m2];sine=f=196:d=
 filters.append(music)
 filters.append(f"{''.join(labels)}amix=inputs={n}:normalize=0,volume=1.6[nar]")
 filters.append("[nar][mus]amix=inputs=2:normalize=0,alimiter=limit=0.95[aout]")
-filters.append(f"[0:v]fps=30,scale=1920:1080:flags=lanczos,setsar=1,ass={vdir / 'subs.ass'}[vout]")
+filters.append(f"[0:v]trim=start={lead:.3f},setpts=PTS-STARTPTS,fps=30,scale=1920:1080:flags=lanczos,setsar=1,ass={vdir / 'subs.ass'}[vout]")
 cmd = ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(filters), "-map", "[vout]", "-map", "[aout]",
        "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p", "-profile:v", "high",
        "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", str(out)]

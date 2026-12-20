@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AGENT_KO, DECISION, TYPE_KO, addLog, fmtTime, loadDoc } from "../lib/data";
 import { CopyButton, Markdown } from "../lib/md";
+import { formatStepSummary } from "../lib/stepSummary";
 import type { Ev, Index, Rec, Step } from "../types";
 
 const STEP_ICON: Record<string, string> = { plan: "🗒", model: "🧠", tool: "🔧", subagent_start: "🤝", subagent_end: "↩️", final: "🏁", approval_request: "🛂", approval_decision: "👤", tool_error: "⚠️" };
@@ -122,7 +123,7 @@ function StepRow({ s }: { s: Step }) {
       <span className="sico">{STEP_ICON[s.type] ?? "•"}</span>
       <div>
         <div className="shead"><span className="agent">{AGENT_KO[s.agent] ?? s.agent}</span> <span className="stype">{STEP_KO[s.type] ?? s.type}</span> <code>{s.name}</code> <span className="muted mono">+{s.t_ms}ms</span></div>
-        <div className="ssum">{s.type === "plan" ? (s.todos ?? []).map((t) => `${t.status === "completed" ? "☑" : t.status === "in_progress" ? "▶" : "☐"} ${t.content}`).join("  ") : s.summary}</div>
+        <div className="ssum">{s.type === "plan" ? (s.todos ?? []).map((t) => `${t.status === "completed" ? "☑" : t.status === "in_progress" ? "▶" : "☐"} ${t.content}`).join("  ") : formatStepSummary(s)}</div>
       </div>
     </div>);
 }
