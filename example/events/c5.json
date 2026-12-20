@@ -1,0 +1,13 @@
+{
+  "id": "c5",
+  "title": "지원서 초안 도착 — 그린데이터 기획서 v1",
+  "type": "draft_file",
+  "received_at": "2026-12-20T21:30:00+09:00",
+  "channel": "local_folder",
+  "from": "me (로컬 폴더 감시)",
+  "subject": "기획서 초안 저장됨",
+  "attachment": "drafts/A_draft_v1.txt",
+  "expected": {
+    "outcome": "acted"
+  }
+}

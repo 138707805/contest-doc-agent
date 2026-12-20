@@ -1,0 +1,13 @@
+{
+  "id": "c2",
+  "title": "정정 공지 도착 — 누리 앱 개발 챌린지(마감 연장·양식 변경·서류 추가)",
+  "type": "notice_file",
+  "received_at": "2026-12-20T10:05:00+09:00",
+  "channel": "email",
+  "from": "help@nuri-challenge.example",
+  "subject": "[정정] 제5회 누리 앱 개발 챌린지 공고 정정 안내",
+  "attachment": "notices/B_nuri_correction_1.txt",
+  "expected": {
+    "outcome": "acted"
+  }
+}

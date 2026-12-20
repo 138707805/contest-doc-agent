@@ -1,0 +1,13 @@
+{
+  "id": "c4",
+  "title": "재안내 공지 도착 — 별빛 과학 영상 공모전(실제 변경 없음)",
+  "type": "notice_file",
+  "received_at": "2026-12-20T11:00:00+09:00",
+  "channel": "email",
+  "from": "info@starlight-film.example.org",
+  "subject": "[재안내] 제3회 별빛 과학 영상 공모전 접수 일정",
+  "attachment": "notices/C_starlight_reannounce.txt",
+  "expected": {
+    "outcome": "silent"
+  }
+}

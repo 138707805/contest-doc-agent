@@ -1,0 +1,39 @@
+{
+  "A_draft_v1.txt": {
+    "contest_id": "HB-2026-031",
+    "doc_type": "기획서",
+    "original_filename": "김하람_그린데이터_기획서_최종.pdf",
+    "size_bytes": 25794560,
+    "format": "PDF",
+    "bundle": [
+      "참가 신청서(양식 1)",
+      "기획서"
+    ]
+  },
+  "A_draft_v2.txt": {
+    "contest_id": "HB-2026-031",
+    "doc_type": "기획서",
+    "original_filename": "물결_빗물지도_기획서.pdf",
+    "size_bytes": 14680064,
+    "format": "PDF",
+    "bundle": [
+      "참가 신청서(양식 1)",
+      "기획서",
+      "개인정보 수집·이용 동의서(양식 2)",
+      "참고 자료(데이터 출처 목록 등)"
+    ]
+  },
+  "B_plan_final.txt": {
+    "contest_id": "NURI-2026-005",
+    "doc_type": "개발계획서",
+    "original_filename": "[누리챌린지]_물결_개발계획서.pdf",
+    "size_bytes": 12582912,
+    "format": "PDF",
+    "bundle": [
+      "참가 신청서(양식 v2)",
+      "개발계획서",
+      "앱 테스트 링크(설치 파일 또는 웹 데모)",
+      "시연 영상 링크(3분 이내)"
+    ]
+  }
+}

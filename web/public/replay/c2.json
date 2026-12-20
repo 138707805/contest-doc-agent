@@ -1,0 +1,1701 @@
+{
+  "case_id": "c2",
+  "title": "정정 공지 도착 — 누리 앱 개발 챌린지(마감 연장·양식 변경·서류 추가)",
+  "mode": {
+    "engine": "rule-policy",
+    "provider": "none",
+    "model": "RulePolicyModel(결정적 규칙 엔진)",
+    "base_url": null,
+    "llm_called": false,
+    "note": "모델 API 호출 없음. deepagents 그래프·도구·서브에이전트·승인 인터럽트는 실제로 실행되고, LLM이 내릴 판단 자리를 규칙 엔진(agents/rules.py)의 결정적 절차가 대신했다.",
+    "framework": "deepagents 0.7.53 / langchain 1.7.0 / langgraph 1.3.5",
+    "label": "Deep Agents 그래프 실행 + 규칙 엔진 정책(모델 호출 없음)"
+  },
+  "langsmith": {
+    "enabled": false,
+    "note": "LangSmith 키 없음 — 앱 내 trace(records/*.json)만 기록"
+  },
+  "run": {
+    "started_at": "2026-12-20T18:03:33+09:00",
+    "duration_ms": 210
+  },
+  "input": {
+    "event": {
+      "id": "c2",
+      "title": "정정 공지 도착 — 누리 앱 개발 챌린지(마감 연장·양식 변경·서류 추가)",
+      "type": "notice_file",
+      "received_at": "2026-12-20T10:05:00+09:00",
+      "channel": "email",
+      "from": "help@nuri-challenge.example",
+      "subject": "[정정] 제5회 누리 앱 개발 챌린지 공고 정정 안내",
+      "attachment": "notices/B_nuri_correction_1.txt",
+      "expected": {
+        "outcome": "acted"
+      }
+    },
+    "attachment_head": [
+      "=== 1쪽 ===",
+      "제5회 누리 앱 개발 챌린지 — 공고 정정 안내 (정정 1차)",
+      "주최: 누리디지털진흥원(가상 기관) | 공고번호: NURI-2026-005 | 정정일: 2026년 12월 20일(일)",
+      "※ 본 문서는 해커톤 시연용 가상 정정 공지입니다.",
+      "",
+      "아래와 같이 공고 내용을 정정합니다. 정정되지 않은 사항은 기존 공고를 따릅니다."
+    ]
+  },
+  "deep_agents": {
+    "todos": [
+      {
+        "content": "원문 읽기",
+        "status": "completed"
+      },
+      {
+        "content": "처리 이력과 대조(중복 판별)",
+        "status": "completed"
+      },
+      {
+        "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+        "status": "completed"
+      },
+      {
+        "content": "실제 변경만 저장소·일정표에 반영",
+        "status": "completed"
+      },
+      {
+        "content": "체크리스트·문의 초안 작성",
+        "status": "completed"
+      },
+      {
+        "content": "판단 기록",
+        "status": "completed"
+      }
+    ],
+    "subagents_used": [
+      "notice-analyst",
+      "reply-writer"
+    ],
+    "steps": [
+      {
+        "i": 1,
+        "t_ms": 58,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "공고 파일 이벤트([정정] 제5회 누리 앱 개발 챌린지 공고 정정 안내). 새 공고·정정·중복 여부를 원문으로 판별하는 계획을 세운다.",
+        "next_tools": [
+          "write_todos"
+        ]
+      },
+      {
+        "i": 2,
+        "t_ms": 60,
+        "agent": "orchestrator",
+        "type": "plan",
+        "name": "write_todos",
+        "summary": "계획 6단계",
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "in_progress"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "pending"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "pending"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "pending"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "pending"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "t_ms": 63,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "판단 전에 원문부터 읽는다.",
+        "next_tools": [
+          "read_document"
+        ]
+      },
+      {
+        "i": 4,
+        "t_ms": 66,
+        "agent": "orchestrator",
+        "type": "tool",
+        "name": "read_document",
+        "summary": "{\"path\": \"notices/B_nuri_correction_1.txt\"}"
+      },
+      {
+        "i": 5,
+        "t_ms": 70,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "원문 1쪽 확인. 정규화 해시 1f0a3f9f59d130df.",
+        "next_tools": [
+          "write_todos"
+        ]
+      },
+      {
+        "i": 6,
+        "t_ms": 72,
+        "agent": "orchestrator",
+        "type": "plan",
+        "name": "write_todos",
+        "summary": "계획 6단계",
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "in_progress"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "pending"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "pending"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "pending"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "i": 7,
+        "t_ms": 76,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "이미 처리한 공지인지 처리 이력의 해시와 대조한다.",
+        "next_tools": [
+          "read_requirements"
+        ]
+      },
+      {
+        "i": 8,
+        "t_ms": 79,
+        "agent": "orchestrator",
+        "type": "tool",
+        "name": "read_requirements",
+        "summary": "{}"
+      },
+      {
+        "i": 9,
+        "t_ms": 83,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "처리 이력에 없는 본문. 공고 분석가에게 요구사항 추출과 이전 상태 비교를 맡긴다.",
+        "next_tools": [
+          "write_todos"
+        ]
+      },
+      {
+        "i": 10,
+        "t_ms": 86,
+        "agent": "orchestrator",
+        "type": "plan",
+        "name": "write_todos",
+        "summary": "계획 6단계",
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "in_progress"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "pending"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "pending"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "i": 11,
+        "t_ms": 90,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "공고 분석가 호출",
+        "next_tools": [
+          "task"
+        ]
+      },
+      {
+        "i": 12,
+        "t_ms": 93,
+        "agent": "orchestrator",
+        "type": "subagent_start",
+        "name": "notice-analyst",
+        "summary": "공고 원문을 읽고 요구사항(마감·서류·분량·용량·파일명·블라인드·형식·제출처)을 근거와 함께 추출한 뒤, 저장소의 이전 상태와 비교해 실제로 바뀐 항목만 골라라.\n```json\n{\"path\": \"notices/B_nuri_correction_1.txt\"}\n```"
+      },
+      {
+        "i": 13,
+        "t_ms": 101,
+        "agent": "notice-analyst",
+        "type": "model",
+        "name": "판단",
+        "summary": "공고 원문을 쪽 단위로 읽는다.",
+        "next_tools": [
+          "read_document"
+        ]
+      },
+      {
+        "i": 14,
+        "t_ms": 102,
+        "agent": "notice-analyst",
+        "type": "tool",
+        "name": "read_document",
+        "summary": "{\"path\": \"notices/B_nuri_correction_1.txt\"}"
+      },
+      {
+        "i": 15,
+        "t_ms": 105,
+        "agent": "notice-analyst",
+        "type": "model",
+        "name": "판단",
+        "summary": "공고번호 NURI-2026-005의 이전 상태를 읽어 비교한다.",
+        "next_tools": [
+          "read_requirements"
+        ]
+      },
+      {
+        "i": 16,
+        "t_ms": 107,
+        "agent": "notice-analyst",
+        "type": "tool",
+        "name": "read_requirements",
+        "summary": "{\"notice_id\": \"NURI-2026-005\"}"
+      },
+      {
+        "i": 17,
+        "t_ms": 110,
+        "agent": "notice-analyst",
+        "type": "final",
+        "name": "최종 응답",
+        "summary": "{\"notice_id\": \"NURI-2026-005\", \"kind\": \"correction\", \"kind_ko\": \"정정 공지\", \"is_new\": false, \"changes\": [{\"field\": \"deadline\", \"label\": \"접수 마감\", \"old\": \"2026-12-28T23:59:00+09:00\", \"new\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 9, \"quote\": \"변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\"}, \"old_evidence\": {\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 9, \"quote\": \"접수 마감: 2026년 12월 28일(월) 23:59\"}}, {\"field\": \"form_version\", \"label\": \"양식 버전\", \"old\": \"v1\", \"new\": \"v2\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"li…(+3114자)",
+        "next_tools": []
+      },
+      {
+        "i": 18,
+        "t_ms": 116,
+        "agent": "orchestrator",
+        "type": "subagent_end",
+        "name": "notice-analyst",
+        "summary": "{\"notice_id\": \"NURI-2026-005\", \"kind\": \"correction\", \"kind_ko\": \"정정 공지\", \"is_new\": false, \"changes\": [{\"field\": \"deadline\", \"label\": \"접수 마감\", \"old\": \"2026-12-28T23:59:00+09:00\", \"new\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 9, \"quote\": \"변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\"}, \"old_evidence\": {\"doc\": \"notices/B_nuri_challenge.txt\", \"page…(+3314자)"
+      },
+      {
+        "i": 19,
+        "t_ms": 120,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "실제 변경 3건 반영, 재안내 1건은 유지.",
+        "next_tools": [
+          "write_todos"
+        ]
+      },
+      {
+        "i": 20,
+        "t_ms": 122,
+        "agent": "orchestrator",
+        "type": "plan",
+        "name": "write_todos",
+        "summary": "계획 6단계",
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "completed"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "in_progress"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "pending"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "i": 21,
+        "t_ms": 126,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "요구사항 저장소 갱신",
+        "next_tools": [
+          "write_requirements"
+        ]
+      },
+      {
+        "i": 22,
+        "t_ms": 127,
+        "agent": "orchestrator",
+        "type": "tool",
+        "name": "write_requirements",
+        "summary": "{\"notice_id\": \"NURI-2026-005\", \"requirements\": {\"notice_id\": \"NURI-2026-005\", \"title\": \"제5회 누리 앱 개발 챌린지 참가자 모집 공고\", \"fields\": {\"deadline\": {\"value\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 9, \"quote\": \"변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\"…(+3248자)"
+      },
+      {
+        "i": 23,
+        "t_ms": 133,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "일정표에 변경점을 표시한다.",
+        "next_tools": [
+          "write_schedule"
+        ]
+      },
+      {
+        "i": 24,
+        "t_ms": 135,
+        "agent": "orchestrator",
+        "type": "tool",
+        "name": "write_schedule",
+        "summary": "{\"highlight_changes\": {\"NURI-2026-005\": [{\"label\": \"접수 마감\", \"old\": \"2026-12-28T23:59:00+09:00\", \"new\": \"2027-01-04T23:59:00+09:00\"}, {\"label\": \"양식 버전\", \"old\": \"v1\", \"new\": \"v2\"}, {\"label\": \"제출 서류 추가\", \"old\": null, \"new\": \"시연 영상 링크(3분 이내)\"}]}, \"status_updates\": {\"NURI-2026-005\": \"정정 반영: 접수 마감·양식 버전·제…(+10자)"
+      },
+      {
+        "i": 25,
+        "t_ms": 140,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "결과물 작성 단계.",
+        "next_tools": [
+          "write_todos"
+        ]
+      },
+      {
+        "i": 26,
+        "t_ms": 142,
+        "agent": "orchestrator",
+        "type": "plan",
+        "name": "write_todos",
+        "summary": "계획 6단계",
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "completed"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "completed"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "in_progress"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "i": 27,
+        "t_ms": 146,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "개인 선호(목표일 버퍼·블라인드 엄격 점검)와 캘린더 충돌을 반영한다.",
+        "next_tools": [
+          "read_profile"
+        ]
+      },
+      {
+        "i": 28,
+        "t_ms": 148,
+        "agent": "orchestrator",
+        "type": "tool",
+        "name": "read_profile",
+        "summary": "{}"
+      },
+      {
+        "i": 29,
+        "t_ms": 152,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "체크리스트 저장",
+        "next_tools": [
+          "write_deliverable"
+        ]
+      },
+      {
+        "i": 30,
+        "t_ms": 154,
+        "agent": "orchestrator",
+        "type": "tool",
+        "name": "write_deliverable",
+        "summary": "{\"kind\": \"checklist\", \"title\": \"제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지\", \"markdown\": \"## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 (정정 반영)\\n판정: ⚠️ 주의 (통과 6 · 주의 6 · 위험 0)\\n\\n- [ ] ⚠️ **주의** 필수 서류 — 참가 신청서(양식 v2) — 준비 필요\\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 참가 신청서(양식 v1) [필수]」\\n- [ ] ⚠️ **주의** 필수 서류 — 개발계획서 — 준비 필요\\…(+3084자)"
+      },
+      {
+        "i": 31,
+        "t_ms": 159,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "회신 초안 작성자 호출",
+        "next_tools": [
+          "task"
+        ]
+      },
+      {
+        "i": 32,
+        "t_ms": 160,
+        "agent": "orchestrator",
+        "type": "subagent_start",
+        "name": "reply-writer",
+        "summary": "정정 사항 중 참가자가 주최 측에 확인해야 할 것이 있으면 근거를 붙인 짧은 문의 초안을 써라. 없으면 null.\n```json\n{\"notice_id\": \"NURI-2026-005\", \"changes\": [{\"field\": \"deadline\", \"label\": \"접수 마감\", \"old\": \"2026-12-28T23:59:00+09:00\", \"new\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\":…(+712자)"
+      },
+      {
+        "i": 33,
+        "t_ms": 170,
+        "agent": "reply-writer",
+        "type": "model",
+        "name": "판단",
+        "summary": "정정 반영된 요구사항과 문의처를 읽는다.",
+        "next_tools": [
+          "read_requirements"
+        ]
+      },
+      {
+        "i": 34,
+        "t_ms": 172,
+        "agent": "reply-writer",
+        "type": "tool",
+        "name": "read_requirements",
+        "summary": "{\"notice_id\": \"NURI-2026-005\"}"
+      },
+      {
+        "i": 35,
+        "t_ms": 175,
+        "agent": "reply-writer",
+        "type": "model",
+        "name": "판단",
+        "summary": "회신 말투 선호(정중·짧게)와 팀명을 읽는다.",
+        "next_tools": [
+          "read_profile"
+        ]
+      },
+      {
+        "i": 36,
+        "t_ms": 178,
+        "agent": "reply-writer",
+        "type": "tool",
+        "name": "read_profile",
+        "summary": "{}"
+      },
+      {
+        "i": 37,
+        "t_ms": 181,
+        "agent": "reply-writer",
+        "type": "final",
+        "name": "최종 응답",
+        "summary": "{\"reply\": {\"to\": \"help@nuri-challenge.example\", \"subject\": \"[문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련\", \"body\": \"안녕하세요, 제출 준비 중인 참가자입니다.\\n정정 공지의 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」 안내를 확인했습니다.\\n정정 전 양식(v1)으로 이미 작성한 신청서는 v2 양식으로 옮겨 다시 작성해야 하는지, 내용이 같으면 그대로 인정되는지 여쭙니다.\\n아울러 연장된 마감(2027-01-04 23:59)이 이메일 수신 시각 기준인지 확인 부탁드립니다.\\n답변 주시면 맞춰 준비하겠습니다. 감사합니다.\\n물결 드림\", \"evidence\": [{\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 12, \"quote\": \"변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\"}, {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 9, \"quote\": \"변경 후 …(+598자)",
+        "next_tools": []
+      },
+      {
+        "i": 38,
+        "t_ms": 183,
+        "agent": "orchestrator",
+        "type": "subagent_end",
+        "name": "reply-writer",
+        "summary": "{\"reply\": {\"to\": \"help@nuri-challenge.example\", \"subject\": \"[문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련\", \"body\": \"안녕하세요, 제출 준비 중인 참가자입니다.\\n정정 공지의 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」 안내를 확인했습니다.\\n정정 전 양식(v1)으로 이미 작성한 신청서는 v2 양식으로 옮겨 다시 작성해야 하는지, 내용이 같으면 그대로 인정되는지 여쭙니다.\\n아울러 연장된 마감(2027-01-04 23:59)이 이메일 수신 시각 기준인지 확인 부탁드립니다.\\n답변 주시면 맞춰 준비하겠습니다. 감사합니다.\\n물결 드림\", \"evidence\": [{\"doc\": \"not…(+798자)"
+      },
+      {
+        "i": 39,
+        "t_ms": 187,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "문의 초안 저장(발송은 하지 않음)",
+        "next_tools": [
+          "write_deliverable"
+        ]
+      },
+      {
+        "i": 40,
+        "t_ms": 188,
+        "agent": "orchestrator",
+        "type": "tool",
+        "name": "write_deliverable",
+        "summary": "{\"kind\": \"reply_draft\", \"title\": \"[문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련\", \"markdown\": \"## 문의 메일 초안 (발송 전 승인 필요)\\n받는 사람: help@nuri-challenge.example\\n제목: [문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련\\n\\n안녕하세요, 제출 준비 중인 참가자입니다.\\n정정 공지의 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」 안내를 확인했습니다.\\n정정 전 양식(…(+595자)"
+      },
+      {
+        "i": 41,
+        "t_ms": 193,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "기록 단계.",
+        "next_tools": [
+          "write_todos"
+        ]
+      },
+      {
+        "i": 42,
+        "t_ms": 195,
+        "agent": "orchestrator",
+        "type": "plan",
+        "name": "write_todos",
+        "summary": "계획 6단계",
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "completed"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "completed"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "completed"
+          },
+          {
+            "content": "판단 기록",
+            "status": "in_progress"
+          }
+        ]
+      },
+      {
+        "i": 43,
+        "t_ms": 199,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "판단 기록",
+        "next_tools": [
+          "write_log"
+        ]
+      },
+      {
+        "i": 44,
+        "t_ms": 201,
+        "agent": "orchestrator",
+        "type": "tool",
+        "name": "write_log",
+        "summary": "{\"decision\": \"acted\", \"reason\": \"「제5회 누리 앱 개발 챌린지」 정정 공지에서 실제 변경 3건(접수 마감, 양식 버전, 제출 서류 추가)만 반영, 재안내 1건은 유지. 신청서 양식 관련 문의 초안 작성.\", \"evidence\": [{\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 9, \"quote\": \"변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\"}, {\"doc\": \"notices/B_nuri_correction_1.txt\", …(+194자)"
+      },
+      {
+        "i": 45,
+        "t_ms": 204,
+        "agent": "orchestrator",
+        "type": "model",
+        "name": "판단",
+        "summary": "모든 단계 완료.",
+        "next_tools": [
+          "write_todos"
+        ]
+      },
+      {
+        "i": 46,
+        "t_ms": 206,
+        "agent": "orchestrator",
+        "type": "plan",
+        "name": "write_todos",
+        "summary": "계획 6단계",
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "completed"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "completed"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "completed"
+          },
+          {
+            "content": "판단 기록",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "i": 47,
+        "t_ms": 210,
+        "agent": "orchestrator",
+        "type": "final",
+        "name": "최종 응답",
+        "summary": "처리 완료 — 「제5회 누리 앱 개발 챌린지」 정정 공지에서 실제 변경 3건(접수 마감, 양식 버전, 제출 서류 추가)만 반영, 재안내 1건은 유지. 신청서 양식 관련 문의 초안 작성.",
+        "next_tools": []
+      }
+    ]
+  },
+  "docs_read": [
+    "notices/B_nuri_correction_1.txt"
+  ],
+  "evidence": [
+    {
+      "doc": "notices/B_nuri_correction_1.txt",
+      "page": 1,
+      "line": 9,
+      "quote": "변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59",
+      "claim": "접수 마감: 2026-12-28 23:59 → 2027-01-04 23:59"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 1,
+      "line": 9,
+      "quote": "접수 마감: 2026년 12월 28일(월) 23:59",
+      "claim": "접수 마감: 2026-12-28 23:59 → 2027-01-04 23:59"
+    },
+    {
+      "doc": "notices/B_nuri_correction_1.txt",
+      "page": 1,
+      "line": 12,
+      "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)",
+      "claim": "양식 버전: v1 → v2"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 2,
+      "line": 6,
+      "quote": "양식 버전: v1",
+      "claim": "양식 버전: v1 → v2"
+    },
+    {
+      "doc": "notices/B_nuri_correction_1.txt",
+      "page": 1,
+      "line": 15,
+      "quote": "추가 — 시연 영상 링크(3분 이내) [필수]",
+      "claim": "제출 서류 추가: 없음 → 시연 영상 링크(3분 이내)"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 1,
+      "line": 13,
+      "quote": "- 참가 신청서(양식 v1) [필수]",
+      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 1,
+      "line": 14,
+      "quote": "- 개발계획서 [필수]",
+      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 1,
+      "line": 15,
+      "quote": "- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]",
+      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 2,
+      "line": 2,
+      "quote": "분량: 개발계획서 A4 8쪽 이내",
+      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 2,
+      "line": 3,
+      "quote": "제출 형식: PDF",
+      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 2,
+      "line": 4,
+      "quote": "파일 용량: 파일당 30MB 이하",
+      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 2,
+      "line": 5,
+      "quote": "파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf",
+      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 2,
+      "line": 7,
+      "quote": "제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」",
+      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지"
+    },
+    {
+      "doc": "notices/B_nuri_challenge.txt",
+      "page": 2,
+      "line": 8,
+      "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)",
+      "claim": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지"
+    }
+  ],
+  "tool_calls": [
+    {
+      "agent": "orchestrator",
+      "name": "write_todos",
+      "args": {
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "in_progress"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "pending"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "pending"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "pending"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "pending"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'in_progress'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'pending'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'pending'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'pending'}, {'content': '체크리스트·문의 초안 작성', 'status': 'pending'}, {'content': '판단 기록', 'status': 'pending'}]",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "read_document",
+      "args": {
+        "path": "notices/B_nuri_correction_1.txt"
+      },
+      "result_preview": "{\"path\": \"notices/B_nuri_correction_1.txt\", \"hash\": \"1f0a3f9f59d130df\", \"n_pages\": 1, \"pages\": [{\"page\": 1, \"text\": \"제5회 누리 앱 개발 챌린지 — 공고 정정 안내 (정정 1차)\\n주최: 누리디지털진흥원(가상 기관) | 공고번호: NURI-2026-005 | 정정일: 2026년 12월 20일(일)\\n※ 본 문서는 해커톤 시연용 가상 정정 공지입니다.\\n\\n아래와 같이 공고 내용을 정정합니다. 정정되지 않은 사항은 기존 공고를 따릅니다.\\n\\n1. 접수 마감 연장\\n  변경 전 — 접수 마감: 2026년 12월 28일(월) 23:59\\n  변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\\n\\n2. 참가 신청서 양식 변경\\n  변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\\n\\n3. 제출 서류 추가\\n  추가 — 시연 영상 링크(3분 이내) [필수]\\n\\n4. 파일 용량 재안내\\n  파일 용량: 파일당 30MB 이하 (기존과 동일)\"}]}",
+      "ms": 1
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_todos",
+      "args": {
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "in_progress"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "pending"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "pending"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "pending"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'in_progress'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'pending'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'pending'}, {'content': '체크리스트·문의 초안 작성', 'status': 'pending'}, {'content': '판단 기록', 'status': 'pending'}]",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "read_requirements",
+      "args": {},
+      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}]}",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_todos",
+      "args": {
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "in_progress"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "pending"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "pending"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'completed'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'in_progress'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'pending'}, {'content': '체크리스트·문의 초안 작성', 'status': 'pending'}, {'content': '판단 기록', 'status': 'pending'}]",
+      "ms": 0
+    },
+    {
+      "agent": "notice-analyst",
+      "name": "read_document",
+      "args": {
+        "path": "notices/B_nuri_correction_1.txt"
+      },
+      "result_preview": "{\"path\": \"notices/B_nuri_correction_1.txt\", \"hash\": \"1f0a3f9f59d130df\", \"n_pages\": 1, \"pages\": [{\"page\": 1, \"text\": \"제5회 누리 앱 개발 챌린지 — 공고 정정 안내 (정정 1차)\\n주최: 누리디지털진흥원(가상 기관) | 공고번호: NURI-2026-005 | 정정일: 2026년 12월 20일(일)\\n※ 본 문서는 해커톤 시연용 가상 정정 공지입니다.\\n\\n아래와 같이 공고 내용을 정정합니다. 정정되지 않은 사항은 기존 공고를 따릅니다.\\n\\n1. 접수 마감 연장\\n  변경 전 — 접수 마감: 2026년 12월 28일(월) 23:59\\n  변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\\n\\n2. 참가 신청서 양식 변경\\n  변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\\n\\n3. 제출 서류 추가\\n  추가 — 시연 영상 링크(3분 이내) [필수]\\n\\n4. 파일 용량 재안내\\n  파일 용량: 파일당 30MB 이하 (기존과 동일)\"}]}",
+      "ms": 0
+    },
+    {
+      "agent": "notice-analyst",
+      "name": "read_requirements",
+      "args": {
+        "notice_id": "NURI-2026-005"
+      },
+      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}], \"requirements\": {\"notice_id\": \"NURI-2026-005\", \"title\": \"제5회 누리 앱 개발 챌린지 참가자 모집 공고\", \"fields\": {\"deadline\": {\"value\": \"2026-12-28T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 9, \"quote\": \"접수 마감: 2026년 12월 28일(월) 23:59\"}}, \"page_limit\": {\"value\": {\"doc\": \"개발계획서\", \"pages\": 8}…(+1907자)",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "task",
+      "args": {
+        "subagent_type": "notice-analyst",
+        "description": "공고 원문을 읽고 요구사항(마감·서류·분량·용량·파일명·블라인드·형식·제출처)을 근거와 함께 추출한 뒤, 저장소의 이전 상태와 비교해 실제로 바뀐 항목만 골라라.\n```json\n{\"path\": \"notices/B_nuri_correction_1.txt\"}\n```"
+      },
+      "result_preview": "{\"notice_id\": \"NURI-2026-005\", \"kind\": \"correction\", \"kind_ko\": \"정정 공지\", \"is_new\": false, \"changes\": [{\"field\": \"deadline\", \"label\": \"접수 마감\", \"old\": \"2026-12-28T23:59:00+09:00\", \"new\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 9, \"quote\": \"변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\"}, \"old_evidence\": {\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 9, \"quote\": \"접수 마감: 2026년 12월 28일(월) 23:59\"}}, {\"field\": \"form_version\", \"label\": \"양식 버전\", \"old\": \"v1\", \"new\": \"v2\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 12, \"quote\": \"변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\"}, \"old_evidence\": {\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 2, \"line\": 6, \"quote\": \"양식 버전: v1\"}}, {\"field\": \"docs\", \"labe…(+2914자)",
+      "ms": 23
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_todos",
+      "args": {
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "completed"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "in_progress"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "pending"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'completed'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'completed'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'in_progress'}, {'content': '체크리스트·문의 초안 작성', 'status': 'pending'}, {'content': '판단 기록', 'status': 'pending'}]",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_requirements",
+      "args": {
+        "notice_id": "NURI-2026-005",
+        "requirements": {
+          "notice_id": "NURI-2026-005",
+          "title": "제5회 누리 앱 개발 챌린지 참가자 모집 공고",
+          "fields": {
+            "deadline": {
+              "value": "2027-01-04T23:59:00+09:00",
+              "evidence": {
+                "doc": "notices/B_nuri_correction_1.txt",
+                "page": 1,
+                "line": 9,
+                "quote": "변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59"
+              }
+            },
+            "page_limit": {
+              "value": {
+                "doc": "개발계획서",
+                "pages": 8
+              },
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 2,
+                "line": 2,
+                "quote": "분량: 개발계획서 A4 8쪽 이내"
+              }
+            },
+            "file_format": {
+              "value": "PDF",
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 2,
+                "line": 3,
+                "quote": "제출 형식: PDF"
+              }
+            },
+            "size_limit_mb": {
+              "value": 30,
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 2,
+                "line": 4,
+                "quote": "파일 용량: 파일당 30MB 이하"
+              }
+            },
+            "filename_rule": {
+              "value": "[누리챌린지]_팀명_개발계획서.pdf",
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 2,
+                "line": 5,
+                "quote": "파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf"
+              }
+            },
+            "form_version": {
+              "value": "v2",
+              "evidence": {
+                "doc": "notices/B_nuri_correction_1.txt",
+                "page": 1,
+                "line": 12,
+                "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)"
+              }
+            },
+            "destination": {
+              "value": {
+                "channel": "email",
+                "address": "submit@nuri-challenge.example"
+              },
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 2,
+                "line": 7,
+                "quote": "제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」"
+              }
+            },
+            "privacy": {
+              "value": {
+                "forbidden": [
+                  "연락처"
+                ],
+                "filename_too": false
+              },
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 2,
+                "line": 8,
+                "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)"
+              }
+            },
+            "contact": {
+              "value": "help@nuri-challenge.example",
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 2,
+                "line": 11,
+                "quote": "문의: 운영사무국 help@nuri-challenge.example"
+              }
+            }
+          },
+          "docs": [
+            {
+              "name": "참가 신청서(양식 v2)",
+              "required": true,
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 1,
+                "line": 13,
+                "quote": "- 참가 신청서(양식 v1) [필수]"
+              }
+            },
+            {
+              "name": "개발계획서",
+              "required": true,
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 1,
+                "line": 14,
+                "quote": "- 개발계획서 [필수]"
+              }
+            },
+            {
+              "name": "앱 테스트 링크(설치 파일 또는 웹 데모)",
+              "required": true,
+              "evidence": {
+                "doc": "notices/B_nuri_challenge.txt",
+                "page": 1,
+                "line": 15,
+                "quote": "- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]"
+              }
+            },
+            {
+              "name": "시연 영상 링크(3분 이내)",
+              "required": true,
+              "evidence": {
+                "doc": "notices/B_nuri_correction_1.txt",
+                "page": 1,
+                "line": 15,
+                "quote": "추가 — 시연 영상 링크(3분 이내) [필수]"
+              }
+            }
+          ],
+          "sources": [
+            {
+              "doc": "notices/B_nuri_challenge.txt",
+              "hash": "43b456cdfa61a6f8",
+              "kind": "notice"
+            },
+            {
+              "doc": "notices/B_nuri_correction_1.txt",
+              "hash": "1f0a3f9f59d130df",
+              "kind": "correction"
+            }
+          ]
+        },
+        "applied_changes": [
+          {
+            "field": "deadline",
+            "label": "접수 마감",
+            "old": "2026-12-28T23:59:00+09:00",
+            "new": "2027-01-04T23:59:00+09:00",
+            "evidence": {
+              "doc": "notices/B_nuri_correction_1.txt",
+              "page": 1,
+              "line": 9,
+              "quote": "변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59"
+            },
+            "old_evidence": {
+              "doc": "notices/B_nuri_challenge.txt",
+              "page": 1,
+              "line": 9,
+              "quote": "접수 마감: 2026년 12월 28일(월) 23:59"
+            }
+          },
+          {
+            "field": "form_version",
+            "label": "양식 버전",
+            "old": "v1",
+            "new": "v2",
+            "evidence": {
+              "doc": "notices/B_nuri_correction_1.txt",
+              "page": 1,
+              "line": 12,
+              "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)"
+            },
+            "old_evidence": {
+              "doc": "notices/B_nuri_challenge.txt",
+              "page": 2,
+              "line": 6,
+              "quote": "양식 버전: v1"
+            }
+          },
+          {
+            "field": "docs",
+            "label": "제출 서류 추가",
+            "old": null,
+            "new": "시연 영상 링크(3분 이내)",
+            "evidence": {
+              "doc": "notices/B_nuri_correction_1.txt",
+              "page": 1,
+              "line": 15,
+              "quote": "추가 — 시연 영상 링크(3분 이내) [필수]"
+            },
+            "old_evidence": null
+          }
+        ],
+        "source_doc": "notices/B_nuri_correction_1.txt",
+        "source_hash": "1f0a3f9f59d130df"
+      },
+      "result_preview": "{\"ok\": true, \"notice_id\": \"NURI-2026-005\", \"created\": false, \"n_changes\": 3}",
+      "ms": 2
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_schedule",
+      "args": {
+        "highlight_changes": {
+          "NURI-2026-005": [
+            {
+              "label": "접수 마감",
+              "old": "2026-12-28T23:59:00+09:00",
+              "new": "2027-01-04T23:59:00+09:00"
+            },
+            {
+              "label": "양식 버전",
+              "old": "v1",
+              "new": "v2"
+            },
+            {
+              "label": "제출 서류 추가",
+              "old": null,
+              "new": "시연 영상 링크(3분 이내)"
+            }
+          ]
+        },
+        "status_updates": {
+          "NURI-2026-005": "정정 반영: 접수 마감·양식 버전·제출 서류 추가"
+        }
+      },
+      "result_preview": "{\"ok\": true, \"rows\": 3}",
+      "ms": 2
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_todos",
+      "args": {
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "completed"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "completed"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "in_progress"
+          },
+          {
+            "content": "판단 기록",
+            "status": "pending"
+          }
+        ]
+      },
+      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'completed'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'completed'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'completed'}, {'content': '체크리스트·문의 초안 작성', 'status': 'in_progress'}, {'content': '판단 기록', 'status': 'pending'}]",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "read_profile",
+      "args": {},
+      "result_preview": "{\"profile\": {\"user_id\": \"demo-user-01\", \"name\": \"김하람\", \"persona\": \"물리학과 졸업 후 1인 앱 개발자로 일하며, 공모전·해커톤 3건을 동시에 준비하는 참가자\", \"school\": \"가온대학교 물리학과\", \"school_aliases\": [\"가온대학교\", \"가온대\"], \"affiliation\": \"하람랩\", \"team_name\": \"물결\", \"email\": \"haram@example.com\", \"goals\": [\"2027년 1분기까지 공모전 2건 이상 서류 통과\", \"마감 직전 밤샘 없이 3일 전에 제출 서류 완성\", \"블라인드 규정 위반으로 감점받는 일을 0건으로 만들기\"], \"preferences\": {\"buffer_days\": 3, \"notify_policy\": \"실제로 바뀐 것이 있을 때만 알림, 중복·변경 없음은 조용히 기록만\", \"blind_strict\": true, \"reply_tone\": \"정중하고 짧게(5문장 이내), 근거 문장 인용\", \"preferred_format\": \"PDF\", \"work_hours\": \"평일 22:00~02:00, 주말 오후\", \"external_actions\": \"제출·메일 발송은 반드시 내가 승인한 뒤에만\"}, \"note\": \"가상의 예제 사용자입니다. 실제 인물과 무관합니다.\"}, \"calendar\": {\"owner\": \"demo-user-01\", \"timezone\": \"Asia/Seoul\", \"events\": [{\"title\": \"본업 앱 릴리스 주간(가상)\", \"start\": \"2026-12-23\", \"end\"…(+163자)",
+      "ms": 1
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_deliverable",
+      "args": {
+        "kind": "checklist",
+        "title": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지",
+        "markdown": "## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 (정정 반영)\n판정: ⚠️ 주의 (통과 6 · 주의 6 · 위험 0)\n\n- [ ] ⚠️ **주의** 필수 서류 — 참가 신청서(양식 v2) — 준비 필요\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 참가 신청서(양식 v1) [필수]」\n- [ ] ⚠️ **주의** 필수 서류 — 개발계획서 — 준비 필요\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 개발계획서 [필수]」\n- [ ] ⚠️ **주의** 필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모) — 준비 필요\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]」\n- [ ] ⚠️ **주의** 필수 서류 — 시연 영상 링크(3분 이내) — 준비 필요\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「추가 — 시연 영상 링크(3분 이내) [필수]」\n- [x] ✅ **통과** 분량 — 개발계획서 8쪽 이내로 작성\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「분량: 개발계획서 A4 8쪽 이내」\n- [x] ✅ **통과** 제출 형식 — PDF 형식으로 변환\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「제출 형식: PDF」\n- [x] ✅ **통과** 파일 용량 — 파일당 30MB 이하\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「파일 용량: 파일당 30MB 이하」\n- [x] ✅ **통과** 파일명 규칙 — 「[누리챌린지]_팀명_개발계획서.pdf」 → 예: [누리챌린지]_물결_개발계획서.pdf\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf」\n- [x] ✅ **통과** 양식 버전 — 양식 v2 사용\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- [x] ✅ **통과** 제출처 — email: submit@nuri-challenge.example\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」」\n- [ ] ⚠️ **주의** 개인정보 기재 제한 — 연락처 기재 금지\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)」\n- [ ] ⚠️ **주의** 마감 여유 — 마감 2027-01-04 23:59 · 내 목표일 2027-01-01 · 일정 충돌: 가족 여행(가상) 2026-12-31~2027-01-02\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」\n\n### 이번에 바뀐 것\n- **접수 마감**: 2026-12-28 23:59 → 2027-01-04 23:59 (근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」)\n- **양식 버전**: v1 → v2 (근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」)\n- **제출 서류 추가**: 없음 → 시연 영상 링크(3분 이내) (근거: notices/B_nuri_correction_1.txt 1쪽 「추가 — 시연 영상 링크(3분 이내) [필수]」)\n\n### 재안내(변경 없음, 반영 안 함)\n- 파일 용량: 30MB",
+        "evidence": [
+          {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 1,
+            "line": 13,
+            "quote": "- 참가 신청서(양식 v1) [필수]"
+          },
+          {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 1,
+            "line": 14,
+            "quote": "- 개발계획서 [필수]"
+          },
+          {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 1,
+            "line": 15,
+            "quote": "- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]"
+          },
+          {
+            "doc": "notices/B_nuri_correction_1.txt",
+            "page": 1,
+            "line": 15,
+            "quote": "추가 — 시연 영상 링크(3분 이내) [필수]"
+          },
+          {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 2,
+            "quote": "분량: 개발계획서 A4 8쪽 이내"
+          },
+          {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 3,
+            "quote": "제출 형식: PDF"
+          },
+          {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 4,
+            "quote": "파일 용량: 파일당 30MB 이하"
+          },
+          {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 5,
+            "quote": "파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf"
+          },
+          {
+            "doc": "notices/B_nuri_correction_1.txt",
+            "page": 1,
+            "line": 12,
+            "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)"
+          },
+          {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 7,
+            "quote": "제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」"
+          },
+          {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 8,
+            "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)"
+          },
+          {
+            "doc": "notices/B_nuri_correction_1.txt",
+            "page": 1,
+            "line": 9,
+            "quote": "변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59"
+          }
+        ]
+      },
+      "result_preview": "{\"ok\": true, \"kind\": \"checklist\"}",
+      "ms": 1
+    },
+    {
+      "agent": "reply-writer",
+      "name": "read_requirements",
+      "args": {
+        "notice_id": "NURI-2026-005"
+      },
+      "result_preview": "{\"known_notice_ids\": [\"NURI-2026-005\", \"SB-2026-012\", \"HB-2026-031\"], \"processed\": [{\"hash\": \"43b456cdfa61a6f8\", \"doc\": \"notices/B_nuri_challenge.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-01T19:00:00+09:00\"}, {\"hash\": \"1c42c5a82707c77d\", \"doc\": \"notices/C_starlight_film.txt\", \"notice_id\": \"SB-2026-012\", \"at\": \"2026-12-10T20:00:00+09:00\"}, {\"hash\": \"4fc55e40dbaa5b4b\", \"doc\": \"notices/A_greendata_2026.txt\", \"notice_id\": \"HB-2026-031\", \"at\": \"2026-12-20T09:10:00+09:00\"}, {\"hash\": \"1f0a3f9f59d130df\", \"doc\": \"notices/B_nuri_correction_1.txt\", \"notice_id\": \"NURI-2026-005\", \"at\": \"2026-12-20T10:05:00+09:00\"}], \"requirements\": {\"notice_id\": \"NURI-2026-005\", \"title\": \"제5회 누리 앱 개발 챌린지 참가자 모집 공고\", \"fields\": {\"deadline\": {\"value\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nu…(+2380자)",
+      "ms": 0
+    },
+    {
+      "agent": "reply-writer",
+      "name": "read_profile",
+      "args": {},
+      "result_preview": "{\"profile\": {\"user_id\": \"demo-user-01\", \"name\": \"김하람\", \"persona\": \"물리학과 졸업 후 1인 앱 개발자로 일하며, 공모전·해커톤 3건을 동시에 준비하는 참가자\", \"school\": \"가온대학교 물리학과\", \"school_aliases\": [\"가온대학교\", \"가온대\"], \"affiliation\": \"하람랩\", \"team_name\": \"물결\", \"email\": \"haram@example.com\", \"goals\": [\"2027년 1분기까지 공모전 2건 이상 서류 통과\", \"마감 직전 밤샘 없이 3일 전에 제출 서류 완성\", \"블라인드 규정 위반으로 감점받는 일을 0건으로 만들기\"], \"preferences\": {\"buffer_days\": 3, \"notify_policy\": \"실제로 바뀐 것이 있을 때만 알림, 중복·변경 없음은 조용히 기록만\", \"blind_strict\": true, \"reply_tone\": \"정중하고 짧게(5문장 이내), 근거 문장 인용\", \"preferred_format\": \"PDF\", \"work_hours\": \"평일 22:00~02:00, 주말 오후\", \"external_actions\": \"제출·메일 발송은 반드시 내가 승인한 뒤에만\"}, \"note\": \"가상의 예제 사용자입니다. 실제 인물과 무관합니다.\"}, \"calendar\": {\"owner\": \"demo-user-01\", \"timezone\": \"Asia/Seoul\", \"events\": [{\"title\": \"본업 앱 릴리스 주간(가상)\", \"start\": \"2026-12-23\", \"end\"…(+163자)",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "task",
+      "args": {
+        "subagent_type": "reply-writer",
+        "description": "정정 사항 중 참가자가 주최 측에 확인해야 할 것이 있으면 근거를 붙인 짧은 문의 초안을 써라. 없으면 null.\n```json\n{\"notice_id\": \"NURI-2026-005\", \"changes\": [{\"field\": \"deadline\", \"label\": \"접수 마감\", \"old\": \"2026-12-28T23:59:00+09:00\", \"new\": \"2027-01-04T23:59:00+09:00\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 9, \"quote\": \"변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\"}, \"old_evidence\": {\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 1, \"line\": 9, \"quote\": \"접수 마감: 2026년 12월 28일(월) 23:59\"}}, {\"field\": \"form_version\", \"label\": \"양식 버전\", \"old\": \"v1\", \"new\": \"v2\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 12, \"quote\": \"변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\"}, \"old_evidence\": {\"doc\": \"notices/B_nuri_challenge.txt\", \"page\": 2, \"line\": 6, \"quote\": \"양식 버전: v1\"}}, {\"field\": \"docs\", \"label\": \"제출 서류 추가\", \"old\": null, \"new\": \"시연 영상 링크(3분 이내)\", \"evidence\": {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 15, \"quote\": \"추가 — 시연 영상 링크(3분 이내) [필수]\"}, \"old_evidence\": null}]}\n```"
+      },
+      "result_preview": "{\"reply\": {\"to\": \"help@nuri-challenge.example\", \"subject\": \"[문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련\", \"body\": \"안녕하세요, 제출 준비 중인 참가자입니다.\\n정정 공지의 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」 안내를 확인했습니다.\\n정정 전 양식(v1)으로 이미 작성한 신청서는 v2 양식으로 옮겨 다시 작성해야 하는지, 내용이 같으면 그대로 인정되는지 여쭙니다.\\n아울러 연장된 마감(2027-01-04 23:59)이 이메일 수신 시각 기준인지 확인 부탁드립니다.\\n답변 주시면 맞춰 준비하겠습니다. 감사합니다.\\n물결 드림\", \"evidence\": [{\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 12, \"quote\": \"변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)\"}, {\"doc\": \"notices/B_nuri_correction_1.txt\", \"page\": 1, \"line\": 9, \"quote\": \"변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59\"}]}, \"markdown\": \"## 문의 메일 초안 (발송 전 승인 필요)\\n받는 사람: help@nuri-challenge.example\\n제목: [문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련\\n\\n안녕하세요, 제출 준비 중인 참가자입니다.\\n정정 공지의 「변경 후 — 양식 버전:…(+398자)",
+      "ms": 23
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_deliverable",
+      "args": {
+        "kind": "reply_draft",
+        "title": "[문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련",
+        "markdown": "## 문의 메일 초안 (발송 전 승인 필요)\n받는 사람: help@nuri-challenge.example\n제목: [문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련\n\n안녕하세요, 제출 준비 중인 참가자입니다.\n정정 공지의 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」 안내를 확인했습니다.\n정정 전 양식(v1)으로 이미 작성한 신청서는 v2 양식으로 옮겨 다시 작성해야 하는지, 내용이 같으면 그대로 인정되는지 여쭙니다.\n아울러 연장된 마감(2027-01-04 23:59)이 이메일 수신 시각 기준인지 확인 부탁드립니다.\n답변 주시면 맞춰 준비하겠습니다. 감사합니다.\n물결 드림\n\n- 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」",
+        "evidence": [
+          {
+            "doc": "notices/B_nuri_correction_1.txt",
+            "page": 1,
+            "line": 12,
+            "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)"
+          },
+          {
+            "doc": "notices/B_nuri_correction_1.txt",
+            "page": 1,
+            "line": 9,
+            "quote": "변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59"
+          }
+        ]
+      },
+      "result_preview": "{\"ok\": true, \"kind\": \"reply_draft\"}",
+      "ms": 1
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_todos",
+      "args": {
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "completed"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "completed"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "completed"
+          },
+          {
+            "content": "판단 기록",
+            "status": "in_progress"
+          }
+        ]
+      },
+      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'completed'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'completed'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'completed'}, {'content': '체크리스트·문의 초안 작성', 'status': 'completed'}, {'content': '판단 기록', 'status': 'in_progress'}]",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_log",
+      "args": {
+        "decision": "acted",
+        "reason": "「제5회 누리 앱 개발 챌린지」 정정 공지에서 실제 변경 3건(접수 마감, 양식 버전, 제출 서류 추가)만 반영, 재안내 1건은 유지. 신청서 양식 관련 문의 초안 작성.",
+        "evidence": [
+          {
+            "doc": "notices/B_nuri_correction_1.txt",
+            "page": 1,
+            "line": 9,
+            "quote": "변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59"
+          },
+          {
+            "doc": "notices/B_nuri_correction_1.txt",
+            "page": 1,
+            "line": 12,
+            "quote": "변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)"
+          },
+          {
+            "doc": "notices/B_nuri_correction_1.txt",
+            "page": 1,
+            "line": 15,
+            "quote": "추가 — 시연 영상 링크(3분 이내) [필수]"
+          }
+        ]
+      },
+      "result_preview": "{\"ok\": true}",
+      "ms": 0
+    },
+    {
+      "agent": "orchestrator",
+      "name": "write_todos",
+      "args": {
+        "todos": [
+          {
+            "content": "원문 읽기",
+            "status": "completed"
+          },
+          {
+            "content": "처리 이력과 대조(중복 판별)",
+            "status": "completed"
+          },
+          {
+            "content": "공고 분석가: 요구사항 추출·이전 상태 비교",
+            "status": "completed"
+          },
+          {
+            "content": "실제 변경만 저장소·일정표에 반영",
+            "status": "completed"
+          },
+          {
+            "content": "체크리스트·문의 초안 작성",
+            "status": "completed"
+          },
+          {
+            "content": "판단 기록",
+            "status": "completed"
+          }
+        ]
+      },
+      "result_preview": "Updated todo list to [{'content': '원문 읽기', 'status': 'completed'}, {'content': '처리 이력과 대조(중복 판별)', 'status': 'completed'}, {'content': '공고 분석가: 요구사항 추출·이전 상태 비교', 'status': 'completed'}, {'content': '실제 변경만 저장소·일정표에 반영', 'status': 'completed'}, {'content': '체크리스트·문의 초안 작성', 'status': 'completed'}, {'content': '판단 기록', 'status': 'completed'}]",
+      "ms": 0
+    }
+  ],
+  "state_writes": [
+    {
+      "store": "requirements",
+      "notice_id": "NURI-2026-005",
+      "created": false,
+      "changes": [
+        {
+          "label": "접수 마감",
+          "old": "2026-12-28T23:59:00+09:00",
+          "new": "2027-01-04T23:59:00+09:00"
+        },
+        {
+          "label": "양식 버전",
+          "old": "v1",
+          "new": "v2"
+        },
+        {
+          "label": "제출 서류 추가",
+          "old": null,
+          "new": "시연 영상 링크(3분 이내)"
+        }
+      ]
+    },
+    {
+      "store": "schedule",
+      "status_updates": {
+        "NURI-2026-005": "정정 반영: 접수 마감·양식 버전·제출 서류 추가"
+      },
+      "highlighted": [
+        "NURI-2026-005"
+      ]
+    }
+  ],
+  "outputs": {
+    "schedule": {
+      "title": "마감·제출 일정표",
+      "markdown": "## 마감·제출 일정표\n\n| 공모전 | 마감 | 내 목표일 | D-day | 상태 | 이번 변경 |\n|---|---|---|---|---|---|\n| 제5회 누리 앱 개발 챌린지 | 2027-01-04 23:59 | 2027-01-01 ⚠️ 가족 여행(가상) | D-15 | 정정 반영: 접수 마감·양식 버전·제출 서류 추가 | **접수 마감**: 2026-12-28 23:59 → 2027-01-04 23:59<br>**양식 버전**: v1 → v2<br>**제출 서류 추가**: 없음 → 시연 영상 링크(3분 이내) |\n| 2026 그린데이터 아이디어 공모전 | 2027-01-15 18:00 | 2027-01-12 ⚠️ 학회 포스터 발표 — 대전(가상) | D-26 | 신규 등록 | — |\n| 제3회 별빛 과학 영상 공모전 | 2027-01-22 17:00 | 2027-01-19 | D-33 | 준비 중 | — |",
+      "rows": [
+        {
+          "notice_id": "NURI-2026-005",
+          "title": "제5회 누리 앱 개발 챌린지",
+          "deadline": "2027-01-04T23:59:00+09:00",
+          "target": "2027-01-01",
+          "d_day": 15,
+          "conflicts": [
+            "가족 여행(가상)"
+          ],
+          "status": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+          "changes": [
+            {
+              "label": "접수 마감",
+              "old": "2026-12-28T23:59:00+09:00",
+              "new": "2027-01-04T23:59:00+09:00"
+            },
+            {
+              "label": "양식 버전",
+              "old": "v1",
+              "new": "v2"
+            },
+            {
+              "label": "제출 서류 추가",
+              "old": null,
+              "new": "시연 영상 링크(3분 이내)"
+            }
+          ]
+        },
+        {
+          "notice_id": "HB-2026-031",
+          "title": "2026 그린데이터 아이디어 공모전",
+          "deadline": "2027-01-15T18:00:00+09:00",
+          "target": "2027-01-12",
+          "d_day": 26,
+          "conflicts": [
+            "학회 포스터 발표 — 대전(가상)"
+          ],
+          "status": "신규 등록",
+          "changes": []
+        },
+        {
+          "notice_id": "SB-2026-012",
+          "title": "제3회 별빛 과학 영상 공모전",
+          "deadline": "2027-01-22T17:00:00+09:00",
+          "target": "2027-01-19",
+          "d_day": 33,
+          "conflicts": [],
+          "status": "준비 중",
+          "changes": []
+        }
+      ]
+    },
+    "checklist": {
+      "title": "제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지",
+      "markdown": "## 제출 전 체크리스트 — 제5회 누리 앱 개발 챌린지 (정정 반영)\n판정: ⚠️ 주의 (통과 6 · 주의 6 · 위험 0)\n\n- [ ] ⚠️ **주의** 필수 서류 — 참가 신청서(양식 v2) — 준비 필요\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 참가 신청서(양식 v1) [필수]」\n- [ ] ⚠️ **주의** 필수 서류 — 개발계획서 — 준비 필요\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 개발계획서 [필수]」\n- [ ] ⚠️ **주의** 필수 서류 — 앱 테스트 링크(설치 파일 또는 웹 데모) — 준비 필요\n  - 근거: notices/B_nuri_challenge.txt 1쪽 「- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]」\n- [ ] ⚠️ **주의** 필수 서류 — 시연 영상 링크(3분 이내) — 준비 필요\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「추가 — 시연 영상 링크(3분 이내) [필수]」\n- [x] ✅ **통과** 분량 — 개발계획서 8쪽 이내로 작성\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「분량: 개발계획서 A4 8쪽 이내」\n- [x] ✅ **통과** 제출 형식 — PDF 형식으로 변환\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「제출 형식: PDF」\n- [x] ✅ **통과** 파일 용량 — 파일당 30MB 이하\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「파일 용량: 파일당 30MB 이하」\n- [x] ✅ **통과** 파일명 규칙 — 「[누리챌린지]_팀명_개발계획서.pdf」 → 예: [누리챌린지]_물결_개발계획서.pdf\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf」\n- [x] ✅ **통과** 양식 버전 — 양식 v2 사용\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- [x] ✅ **통과** 제출처 — email: submit@nuri-challenge.example\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」」\n- [ ] ⚠️ **주의** 개인정보 기재 제한 — 연락처 기재 금지\n  - 근거: notices/B_nuri_challenge.txt 2쪽 「개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)」\n- [ ] ⚠️ **주의** 마감 여유 — 마감 2027-01-04 23:59 · 내 목표일 2027-01-01 · 일정 충돌: 가족 여행(가상) 2026-12-31~2027-01-02\n  - 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」\n\n### 이번에 바뀐 것\n- **접수 마감**: 2026-12-28 23:59 → 2027-01-04 23:59 (근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」)\n- **양식 버전**: v1 → v2 (근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」)\n- **제출 서류 추가**: 없음 → 시연 영상 링크(3분 이내) (근거: notices/B_nuri_correction_1.txt 1쪽 「추가 — 시연 영상 링크(3분 이내) [필수]」)\n\n### 재안내(변경 없음, 반영 안 함)\n- 파일 용량: 30MB"
+    },
+    "reply_draft": {
+      "title": "[문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련",
+      "markdown": "## 문의 메일 초안 (발송 전 승인 필요)\n받는 사람: help@nuri-challenge.example\n제목: [문의] 제5회 누리 앱 개발 챌린지 정정 공지 신청서 양식 관련\n\n안녕하세요, 제출 준비 중인 참가자입니다.\n정정 공지의 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」 안내를 확인했습니다.\n정정 전 양식(v1)으로 이미 작성한 신청서는 v2 양식으로 옮겨 다시 작성해야 하는지, 내용이 같으면 그대로 인정되는지 여쭙니다.\n아울러 연장된 마감(2027-01-04 23:59)이 이메일 수신 시각 기준인지 확인 부탁드립니다.\n답변 주시면 맞춰 준비하겠습니다. 감사합니다.\n물결 드림\n\n- 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 양식 버전: v2 (누리집 자료실 「신청서_v2」 사용, v1 양식은 접수 불가)」\n- 근거: notices/B_nuri_correction_1.txt 1쪽 「변경 후 — 접수 마감: 2027년 1월 4일(월) 23:59」"
+    }
+  },
+  "approval": null,
+  "executed_external_actions": [],
+  "final": {
+    "decision": "acted",
+    "reason": "「제5회 누리 앱 개발 챌린지」 정정 공지에서 실제 변경 3건(접수 마감, 양식 버전, 제출 서류 추가)만 반영, 재안내 1건은 유지. 신청서 양식 관련 문의 초안 작성.",
+    "message": "처리 완료 — 「제5회 누리 앱 개발 챌린지」 정정 공지에서 실제 변경 3건(접수 마감, 양식 버전, 제출 서류 추가)만 반영, 재안내 1건은 유지. 신청서 양식 관련 문의 초안 작성."
+  },
+  "state_before": {
+    "status": {
+      "NURI-2026-005": "준비 중",
+      "SB-2026-012": "준비 중",
+      "HB-2026-031": "신규 등록"
+    },
+    "processed": 3,
+    "schedule": [
+      {
+        "notice_id": "NURI-2026-005",
+        "title": "제5회 누리 앱 개발 챌린지",
+        "deadline": "2026-12-28T23:59:00+09:00",
+        "target": "2026-12-25",
+        "d_day": 8,
+        "conflicts": [
+          "본업 앱 릴리스 주간(가상)"
+        ],
+        "status": "준비 중",
+        "changes": []
+      },
+      {
+        "notice_id": "HB-2026-031",
+        "title": "2026 그린데이터 아이디어 공모전",
+        "deadline": "2027-01-15T18:00:00+09:00",
+        "target": "2027-01-12",
+        "d_day": 26,
+        "conflicts": [
+          "학회 포스터 발표 — 대전(가상)"
+        ],
+        "status": "신규 등록",
+        "changes": []
+      },
+      {
+        "notice_id": "SB-2026-012",
+        "title": "제3회 별빛 과학 영상 공모전",
+        "deadline": "2027-01-22T17:00:00+09:00",
+        "target": "2027-01-19",
+        "d_day": 33,
+        "conflicts": [],
+        "status": "준비 중",
+        "changes": []
+      }
+    ]
+  },
+  "state_after": {
+    "status": {
+      "NURI-2026-005": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+      "SB-2026-012": "준비 중",
+      "HB-2026-031": "신규 등록"
+    },
+    "processed": 4,
+    "schedule": [
+      {
+        "notice_id": "NURI-2026-005",
+        "title": "제5회 누리 앱 개발 챌린지",
+        "deadline": "2027-01-04T23:59:00+09:00",
+        "target": "2027-01-01",
+        "d_day": 15,
+        "conflicts": [
+          "가족 여행(가상)"
+        ],
+        "status": "정정 반영: 접수 마감·양식 버전·제출 서류 추가",
+        "changes": []
+      },
+      {
+        "notice_id": "HB-2026-031",
+        "title": "2026 그린데이터 아이디어 공모전",
+        "deadline": "2027-01-15T18:00:00+09:00",
+        "target": "2027-01-12",
+        "d_day": 26,
+        "conflicts": [
+          "학회 포스터 발표 — 대전(가상)"
+        ],
+        "status": "신규 등록",
+        "changes": []
+      },
+      {
+        "notice_id": "SB-2026-012",
+        "title": "제3회 별빛 과학 영상 공모전",
+        "deadline": "2027-01-22T17:00:00+09:00",
+        "target": "2027-01-19",
+        "d_day": 33,
+        "conflicts": [],
+        "status": "준비 중",
+        "changes": []
+      }
+    ]
+  }
+}

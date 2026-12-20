@@ -1,0 +1,18 @@
+{
+  "id": "c6",
+  "title": "제출 승인 요청 — 누리 챌린지 개발계획서(이메일 발송)",
+  "type": "submit_request",
+  "received_at": "2026-12-20T22:10:00+09:00",
+  "channel": "app",
+  "from": "me",
+  "subject": "제출해 줘",
+  "contest_id": "NURI-2026-005",
+  "attachment": "drafts/B_plan_final.txt",
+  "simulated_human_decision": {
+    "decision": "reject",
+    "reason": "시연 영상을 2분 30초 최종 편집본으로 바꾼 뒤 다시 요청하겠음"
+  },
+  "expected": {
+    "outcome": "rejected"
+  }
+}

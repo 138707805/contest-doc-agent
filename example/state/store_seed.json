@@ -1,0 +1,268 @@
+{
+  "contests": {
+    "NURI-2026-005": {
+      "notice_id": "NURI-2026-005",
+      "title": "제5회 누리 앱 개발 챌린지 참가자 모집 공고",
+      "fields": {
+        "deadline": {
+          "value": "2026-12-28T23:59:00+09:00",
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 1,
+            "line": 9,
+            "quote": "접수 마감: 2026년 12월 28일(월) 23:59"
+          }
+        },
+        "page_limit": {
+          "value": {
+            "doc": "개발계획서",
+            "pages": 8
+          },
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 2,
+            "quote": "분량: 개발계획서 A4 8쪽 이내"
+          }
+        },
+        "file_format": {
+          "value": "PDF",
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 3,
+            "quote": "제출 형식: PDF"
+          }
+        },
+        "size_limit_mb": {
+          "value": 30,
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 4,
+            "quote": "파일 용량: 파일당 30MB 이하"
+          }
+        },
+        "filename_rule": {
+          "value": "[누리챌린지]_팀명_개발계획서.pdf",
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 5,
+            "quote": "파일명 규칙: [누리챌린지]_팀명_개발계획서.pdf"
+          }
+        },
+        "form_version": {
+          "value": "v1",
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 6,
+            "quote": "양식 버전: v1"
+          }
+        },
+        "destination": {
+          "value": {
+            "channel": "email",
+            "address": "submit@nuri-challenge.example"
+          },
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 7,
+            "quote": "제출 방법: 이메일 접수(submit@nuri-challenge.example) — 제목 「[누리챌린지] 팀명 참가 신청」"
+          }
+        },
+        "privacy": {
+          "value": {
+            "forbidden": [
+              "연락처"
+            ],
+            "filename_too": false
+          },
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 8,
+            "quote": "개인정보 기재 제한: 개발계획서에 연락처(전화번호·이메일) 기재 금지 (참가 신청서에만 기재)"
+          }
+        },
+        "contact": {
+          "value": "help@nuri-challenge.example",
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 2,
+            "line": 11,
+            "quote": "문의: 운영사무국 help@nuri-challenge.example"
+          }
+        }
+      },
+      "docs": [
+        {
+          "name": "참가 신청서(양식 v1)",
+          "required": true,
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 1,
+            "line": 13,
+            "quote": "- 참가 신청서(양식 v1) [필수]"
+          }
+        },
+        {
+          "name": "개발계획서",
+          "required": true,
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 1,
+            "line": 14,
+            "quote": "- 개발계획서 [필수]"
+          }
+        },
+        {
+          "name": "앱 테스트 링크(설치 파일 또는 웹 데모)",
+          "required": true,
+          "evidence": {
+            "doc": "notices/B_nuri_challenge.txt",
+            "page": 1,
+            "line": 15,
+            "quote": "- 앱 테스트 링크(설치 파일 또는 웹 데모) [필수]"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "doc": "notices/B_nuri_challenge.txt",
+          "hash": "43b456cdfa61a6f8",
+          "kind": "notice"
+        }
+      ]
+    },
+    "SB-2026-012": {
+      "notice_id": "SB-2026-012",
+      "title": "제3회 별빛 과학 영상 공모전 공고",
+      "fields": {
+        "deadline": {
+          "value": "2027-01-22T17:00:00+09:00",
+          "evidence": {
+            "doc": "notices/C_starlight_film.txt",
+            "page": 1,
+            "line": 9,
+            "quote": "접수 마감: 2027년 1월 22일(금) 17:00"
+          }
+        },
+        "file_format": {
+          "value": "MP4",
+          "evidence": {
+            "doc": "notices/C_starlight_film.txt",
+            "page": 2,
+            "line": 2,
+            "quote": "제출 형식: MP4"
+          }
+        },
+        "size_limit_mb": {
+          "value": 500,
+          "evidence": {
+            "doc": "notices/C_starlight_film.txt",
+            "page": 2,
+            "line": 3,
+            "quote": "파일 용량: 파일당 500MB 이하"
+          }
+        },
+        "filename_rule": {
+          "value": "작품명_영상.mp4",
+          "evidence": {
+            "doc": "notices/C_starlight_film.txt",
+            "page": 2,
+            "line": 4,
+            "quote": "파일명 규칙: 작품명_영상.mp4"
+          }
+        },
+        "destination": {
+          "value": {
+            "channel": "portal",
+            "address": "https://starlight-film.example.org/entry"
+          },
+          "evidence": {
+            "doc": "notices/C_starlight_film.txt",
+            "page": 2,
+            "line": 5,
+            "quote": "제출 방법: 공모전 누리집(https://starlight-film.example.org/entry) 업로드"
+          }
+        },
+        "blind": {
+          "value": {
+            "forbidden": [
+              "성명",
+              "소속",
+              "학교"
+            ],
+            "filename_too": true
+          },
+          "evidence": {
+            "doc": "notices/C_starlight_film.txt",
+            "page": 2,
+            "line": 6,
+            "quote": "블라인드 심사: 영상과 파일명에 성명, 소속, 학교를 노출하지 않습니다."
+          }
+        }
+      },
+      "docs": [
+        {
+          "name": "출품 신청서(양식 1)",
+          "required": true,
+          "evidence": {
+            "doc": "notices/C_starlight_film.txt",
+            "page": 1,
+            "line": 12,
+            "quote": "- 출품 신청서(양식 1) [필수]"
+          }
+        },
+        {
+          "name": "영상 파일",
+          "required": true,
+          "evidence": {
+            "doc": "notices/C_starlight_film.txt",
+            "page": 1,
+            "line": 13,
+            "quote": "- 영상 파일 [필수]"
+          }
+        },
+        {
+          "name": "저작권 확인서(양식 2)",
+          "required": true,
+          "evidence": {
+            "doc": "notices/C_starlight_film.txt",
+            "page": 1,
+            "line": 14,
+            "quote": "- 저작권 확인서(양식 2) [필수]"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "doc": "notices/C_starlight_film.txt",
+          "hash": "1c42c5a82707c77d",
+          "kind": "notice"
+        }
+      ]
+    }
+  },
+  "processed": [
+    {
+      "hash": "43b456cdfa61a6f8",
+      "doc": "notices/B_nuri_challenge.txt",
+      "notice_id": "NURI-2026-005",
+      "at": "2026-12-01T19:00:00+09:00"
+    },
+    {
+      "hash": "1c42c5a82707c77d",
+      "doc": "notices/C_starlight_film.txt",
+      "notice_id": "SB-2026-012",
+      "at": "2026-12-10T20:00:00+09:00"
+    }
+  ],
+  "status": {
+    "NURI-2026-005": "준비 중",
+    "SB-2026-012": "준비 중"
+  }
+}

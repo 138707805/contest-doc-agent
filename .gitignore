@@ -1,0 +1,9 @@
+runtime/
+__pycache__/
+.pytest_cache/
+node_modules/
+web/dist/
+.wrangler/
+.env
+*.pyc
+/tmp/

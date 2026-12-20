@@ -1,0 +1,18 @@
+{
+  "id": "c8",
+  "title": "제출 승인 요청 — 그린데이터 기획서 v2(수정본)",
+  "type": "submit_request",
+  "received_at": "2026-12-21T23:00:00+09:00",
+  "channel": "app",
+  "from": "me",
+  "subject": "제출해 줘",
+  "contest_id": "HB-2026-031",
+  "attachment": "drafts/A_draft_v2.txt",
+  "simulated_human_decision": {
+    "decision": "approve",
+    "reason": "점검 전 항목 통과 확인"
+  },
+  "expected": {
+    "outcome": "approved_executed"
+  }
+}

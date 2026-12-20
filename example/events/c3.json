@@ -1,0 +1,13 @@
+{
+  "id": "c3",
+  "title": "같은 정정 공지가 전달 메일로 다시 도착(중복)",
+  "type": "notice_file",
+  "received_at": "2026-12-20T10:40:00+09:00",
+  "channel": "email",
+  "from": "friend@example.com",
+  "subject": "FW: [정정] 제5회 누리 앱 개발 챌린지 공고 정정 안내",
+  "attachment": "notices/FW_B_nuri_correction_1.txt",
+  "expected": {
+    "outcome": "silent"
+  }
+}

@@ -1,0 +1,9 @@
+# Cloudflare Pages 설정 — npm run build 후 dist/ 를 배포. 예정 주소: https://contest-doc-agent.pages.dev
+name = "contest-doc-agent"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+# 내 문서 점검의 'AI 판정'(functions/api/judge.ts)이 쓰는 Workers AI 바인딩.
+# 바인딩이 없으면 함수가 503과 안내 메시지를 돌려주고, 화면은 브라우저 규칙 점검 결과만 보여 준다.
+[ai]
+binding = "AI"

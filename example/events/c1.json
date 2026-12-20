@@ -1,0 +1,13 @@
+{
+  "id": "c1",
+  "title": "새 공고문 도착 — 그린데이터 아이디어 공모전",
+  "type": "notice_file",
+  "received_at": "2026-12-20T09:10:00+09:00",
+  "channel": "email",
+  "from": "newsletter@greendata-contest.example.org",
+  "subject": "[공고] 2026 그린데이터 아이디어 공모전",
+  "attachment": "notices/A_greendata_2026.txt",
+  "expected": {
+    "outcome": "acted"
+  }
+}

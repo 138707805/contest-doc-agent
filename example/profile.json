@@ -1,0 +1,25 @@
+{
+  "user_id": "demo-user-01",
+  "name": "김하람",
+  "persona": "물리학과 졸업 후 1인 앱 개발자로 일하며, 공모전·해커톤 3건을 동시에 준비하는 참가자",
+  "school": "가온대학교 물리학과",
+  "school_aliases": ["가온대학교", "가온대"],
+  "affiliation": "하람랩",
+  "team_name": "물결",
+  "email": "haram@example.com",
+  "goals": [
+    "2027년 1분기까지 공모전 2건 이상 서류 통과",
+    "마감 직전 밤샘 없이 3일 전에 제출 서류 완성",
+    "블라인드 규정 위반으로 감점받는 일을 0건으로 만들기"
+  ],
+  "preferences": {
+    "buffer_days": 3,
+    "notify_policy": "실제로 바뀐 것이 있을 때만 알림, 중복·변경 없음은 조용히 기록만",
+    "blind_strict": true,
+    "reply_tone": "정중하고 짧게(5문장 이내), 근거 문장 인용",
+    "preferred_format": "PDF",
+    "work_hours": "평일 22:00~02:00, 주말 오후",
+    "external_actions": "제출·메일 발송은 반드시 내가 승인한 뒤에만"
+  },
+  "note": "가상의 예제 사용자입니다. 실제 인물과 무관합니다."
+}

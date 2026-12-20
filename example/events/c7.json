@@ -1,0 +1,18 @@
+{
+  "id": "c7",
+  "title": "제출 승인 요청 — 그린데이터 기획서 v1(위험 항목 있음)",
+  "type": "submit_request",
+  "received_at": "2026-12-20T22:30:00+09:00",
+  "channel": "app",
+  "from": "me",
+  "subject": "제출해 줘",
+  "contest_id": "HB-2026-031",
+  "attachment": "drafts/A_draft_v1.txt",
+  "simulated_human_decision": {
+    "decision": "hold",
+    "reason": "블라인드 위반·쪽수 초과를 고친 뒤 다시 검토. 마감까지 여유 있음"
+  },
+  "expected": {
+    "outcome": "hold"
+  }
+}
