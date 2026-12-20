@@ -13,7 +13,23 @@ ROOT = Path(__file__).resolve().parent.parent
 commit = sys.argv[1]
 pdf = ROOT / "docs" / "description.pdf"
 subprocess.run(["node", "scripts/print_pdf.cjs", "docs/description.html", str(pdf), commit], cwd=ROOT, check=True)
-pages = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout).group(1))
+def pdf_pages(path: Path) -> int:
+    try:
+        out = subprocess.run(["pdfinfo", str(path)], capture_output=True, text=True).stdout
+        m = re.search(r"Pages:\s+(\d+)", out)
+        if m:
+            return int(m.group(1))
+    except FileNotFoundError:  # poppler 미설치 환경
+        pass
+    try:
+        import fitz  # PyMuPDF
+        with fitz.open(str(path)) as doc:
+            return doc.page_count
+    except ImportError:
+        return len(re.findall(rb"/Type\s*/Page[^s]", path.read_bytes()))
+
+
+pages = pdf_pages(pdf)
 assert 1 <= pages <= 10, f"설명서 {pages}쪽 — 10쪽 이하여야 함"
 
 probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,width,height",
