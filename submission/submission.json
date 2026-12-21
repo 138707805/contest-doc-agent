@@ -1,5 +1,5 @@
 {
-  "title": "서류지기 — 공모전·제출 서류 관리 개인 비서 (LangChain Deep Agents)",
+  "title": "데드라인 키퍼 (Deadline Keeper) — 공모전·제출 서류 관리 개인 비서 (LangChain Deep Agents)",
   "team": {
     "name": "이범용",
     "members": 1
@@ -7,8 +7,8 @@
   "competition": "2026 LangChain Personal Agent Hackathon (https://aifactory.space/ko/competitions/9326)",
   "summary": "공모전·해커톤을 여러 개 동시에 준비하는 1인 참가자를 위한 Deep Agents 비서. 공고문·정정 공지·초안·제출 요청이 오면 원문과 이전 상태를 읽고, 실제로 바뀐 것만 반영(중복·변경 없음은 침묵+이유 기록)하며, 요구사항 대조 체크리스트·변경점 일정표·근거 붙은 문의 초안을 만들고, 외부 제출은 승인 카드에서 [승인]한 뒤에만 실행한다.",
   "repository": "https://github.com/138707805/contest-doc-agent",
-  "commit": "cf34f35b495c0e65ce92d19c21866f53b098e6c1",
-  "commit_url": "https://github.com/138707805/contest-doc-agent/tree/cf34f35b495c0e65ce92d19c21866f53b098e6c1",
+  "commit": "95dd3b0b0420fecc336a4934e5cc9b1e9f0c9fcb",
+  "commit_url": "https://github.com/138707805/contest-doc-agent/tree/95dd3b0b0420fecc336a4934e5cc9b1e9f0c9fcb",
   "commit_note": "commit은 코드·데이터·기록·데모 영상·배포 화면이 고정된 커밋. 이 해시를 담는 설명서 PDF·submission.json·제출용 ZIP(소스 포함)은 바로 다음 커밋에서 갱신됨",
   "demo_url": "https://contest-doc-agent.pages.dev",
   "execution_mode": {
@@ -29,8 +29,8 @@
     },
     "demo_video": {
       "path": "docs/demo.mp4",
-      "duration_sec": 174.6,
-      "size_bytes": 22404497,
+      "duration_sec": 175.3,
+      "size_bytes": 22351220,
       "codecs": [
         "h264",
         "aac"
@@ -51,5 +51,5 @@
       "records/c8.json"
     ]
   },
-  "demo_url_verified": "2026-12-20 18:12 KST — HTTP 200, Cloudflare Pages 프로젝트 contest-doc-agent, [ai] binding=AI 연결 및 POST /api/judge Workers AI 응답 확인"
+  "demo_url_verified": "2026-12-21 18:25 KST — HTTP 200, 프로덕션 별칭이 데드라인 키퍼 빌드(index-CI7ETx8_.js) 서빙 확인, Cloudflare Pages 프로젝트 contest-doc-agent 배포 f53062e8, [ai] binding=AI 연결 확인 (이 시각 Workers AI 무료 일일 할당 소진으로 POST /api/judge는 설계된 502 폴백 응답)"
 }

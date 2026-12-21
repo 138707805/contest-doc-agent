@@ -1,7 +1,7 @@
 # 데드라인 키퍼 (Deadline Keeper) — 공모전·제출 서류 관리 개인 비서 (LangChain Deep Agents)
 
 > GitHub: https://github.com/138707805/contest-doc-agent  
-> 고정 커밋: `cf34f35b495c0e65ce92d19c21866f53b098e6c1` (https://github.com/138707805/contest-doc-agent/tree/cf34f35b495c0e65ce92d19c21866f53b098e6c1)  
+> 고정 커밋: `95dd3b0b0420fecc336a4934e5cc9b1e9f0c9fcb` (https://github.com/138707805/contest-doc-agent/tree/95dd3b0b0420fecc336a4934e5cc9b1e9f0c9fcb)  
 > 이 ZIP에는 소스 코드(`agents/`, `web/`, `scripts/`, `tests/`, `requirements.txt`)와 실행 데이터(`example/`, `records/`)가 모두 들어 있습니다.
 
 2026 LangChain Personal Agent Hackathon 출품작 · 팀 **이범용**(1인)
