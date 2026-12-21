@@ -185,7 +185,7 @@ OPENAI_MODEL=gemini-3.5-flash-lite python -m agents.run --all</pre>
   <table>
     <tr><th style="width:24%">구분</th><th>내용</th></tr>
     <tr><td>사용한 기존 자산</td><td>LangChain deepagents 0.7.53(create_deep_agent, 서브에이전트·파일시스템 미들웨어), langchain 1.7(TodoListMiddleware, HumanInTheLoopMiddleware), langgraph(InMemorySaver, Command resume), React·Vite·TypeScript, Playwright, ffmpeg, 자연스러운 한국어 음성 TTS(영상 내레이션 보이스 <code>ko-kr-podcaster-9</code>)</td></tr>
-    <tr><td>이번에 새로 구현</td><td>에이전트 구성·프롬프트, 커스텀 도구 12종(LLM 분석 스키마·변경 검증, 체크리스트 서식 포함), Gemini thought_signature 보존·호출 간격 조절, 규칙 엔진(공고 파싱·근거·diff·초안 점검·렌더링), RulePolicyModel, TraceHandler·기록 형식(llm_usage 포함), 로컬 이벤트 재생기, 예제 데이터 전부, 웹앱 5개 화면, Pages Function(judge·OpenAI 호환 게이트웨이), 테스트 35건(pytest 22 · vitest 13), 설명서·영상·스크린샷 제작 스크립트</td></tr>
+    <tr><td>이번에 새로 구현</td><td>에이전트 구성·프롬프트, 커스텀 도구 12종(LLM 분석 스키마·변경 검증, 체크리스트 서식 포함), Gemini thought_signature 보존·호출 간격 조절, 규칙 엔진(공고 파싱·근거·diff·초안 점검·렌더링), RulePolicyModel, TraceHandler·기록 형식(llm_usage 포함), 로컬 이벤트 재생기, 예제 데이터 전부, 웹앱 5개 화면, Pages Function(judge, OpenAI 호환 게이트웨이는 이후 비활성화·차단됨), 테스트 35건(pytest 22 · vitest 13), 설명서·영상·스크린샷 제작 스크립트</td></tr>
   </table>
 
   <h2 style="margin-top:12px">7. 알려진 한계</h2>

@@ -29,7 +29,7 @@
 | 자료 | 위치 |
 |---|---|
 | Deep Agents 구현(Python) | [`agents/`](agents) — 오케스트레이터 + 서브에이전트 3종 + 커스텀 도구 12종 + 계획 + 승인 인터럽트 + 실제 LLM 모델 어댑터(`GeminiChatOpenAI`) |
-| 웹앱(Vite + React + TS) | [`web/`](web) — 대시보드 · 이벤트 받은함(재생) · 승인 카드 · 내 문서 점검 · 기록/trace(LLM 호출·토큰 표시), Cloudflare Pages 설정 `web/wrangler.toml`, Workers AI 함수 `web/functions/api/judge.ts`, Workers AI `[ai]` 바인딩을 감싼 OpenAI 호환 게이트웨이 `web/functions/api/v1/chat/completions.ts` |
+| 웹앱(Vite + React + TS) | [`web/`](web) — 대시보드 · 이벤트 받은함(재생) · 승인 카드 · 내 문서 점검 · 기록/trace(LLM 호출·토큰 표시), Cloudflare Pages 설정 `web/wrangler.toml`, Workers AI 함수 `web/functions/api/judge.ts`, `web/functions/api/v1/chat/completions.ts`(예전 OpenAI 호환 게이트웨이 — 인증 없는 공개 호출로 Workers AI 할당량이 소모될 수 있어 **비활성화(차단)됨**: 모든 요청에 403) |
 | 실행 기록 8건 | [`records/`](records) — 행동 3 · 침묵 2(중복·변경 없음) · 거절 1 · 보류 1 · 승인 실행 1, 모두 실제 LLM 실행(`llm_called: true`, `llm_usage` 포함) |
 | 예제 데이터(전부 가상) | [`example/`](example) — 공고문 3종(원문 txt+PDF), 정정·재안내·중복 공지, 초안 3종, 사용자 프로필·캘린더, 이벤트 8건 |
 | 설명서 PDF | [`docs/description.pdf`](docs/description.pdf) (원본 HTML `docs/description.html`) |
