@@ -14,7 +14,7 @@ export default function Trace({ index, records, sel }: { index: Index; records: 
           <h2>실행 기록 <small className="muted">records/*.json — 입력·근거·도구 호출·Deep Agents 단계·최종 판단</small></h2>
           <div className="row gap">
             <button className="btn" onClick={() => download(`${rec.case_id}.json`, rec)} data-testid="export-one">이 기록 JSON 내보내기</button>
-            <button className="btn primary" onClick={() => download("seoryujigi-records.json", { exported_at: new Date().toISOString(), mode: index.mode, records, browser_session_log: log })} data-testid="export-all">전체 + 세션 로그 내보내기</button>
+            <button className="btn primary" onClick={() => download("deadline-keeper-records.json", { exported_at: new Date().toISOString(), mode: index.mode, records, browser_session_log: log })} data-testid="export-all">전체 + 세션 로그 내보내기</button>
           </div>
         </div>
         <div className="tablewrap"><table className="md trace">

@@ -53,7 +53,7 @@ else:
     execution_mode = {"engine": "rule-policy", "llm_called": False,
                       "note": "deepagents 그래프·서브에이전트·도구·승인 인터럽트는 실제 실행, LLM 판단 자리는 결정적 규칙 엔진 정책(모델 호출 없음)."}
 sub = {
-    "title": "서류지기 — 공모전·제출 서류 관리 개인 비서 (LangChain Deep Agents)",
+    "title": "데드라인 키퍼 (Deadline Keeper) — 공모전·제출 서류 관리 개인 비서 (LangChain Deep Agents)",
     "team": {"name": "이범용", "members": 1},
     "competition": "2026 LangChain Personal Agent Hackathon (https://aifactory.space/ko/competitions/9326)",
     "summary": "공모전·해커톤을 여러 개 동시에 준비하는 1인 참가자를 위한 Deep Agents 비서. 공고문·정정 공지·초안·제출 요청이 오면 원문과 이전 상태를 읽고, "

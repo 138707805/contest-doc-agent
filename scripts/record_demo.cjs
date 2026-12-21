@@ -30,7 +30,7 @@ const card = (inner) => `<!doctype html><html lang="ko"><head><meta charset="utf
   .it b{display:block;font-size:40px;margin-bottom:6px} .muted{color:#a9b4c8;font-size:28px} .big{font-size:36px;line-height:1.5}
   </style></head><body><div class="w">${inner}</div></body></html>`;
 
-const TITLE = card(`<div style="font-size:120px">📁</div><h1>서류지기</h1><h2>공모전·제출 서류 관리 개인 비서 — LangChain Deep Agents</h2>
+const TITLE = card(`<div style="font-size:120px">📁</div><h1>데드라인 키퍼</h1><h2>Deadline Keeper — 공모전·제출 서류 관리 개인 비서 · LangChain Deep Agents</h2>
   <span class="tag">2026 LangChain Personal Agent Hackathon</span><span class="tag" style="background:#15803d">팀 이범용 (1인)</span>
   <p class="muted" style="margin-top:50px">화면의 인물·기관·수치는 모두 가상의 예제 데이터입니다.</p>`);
 const PROBLEM = card(`<h2 style="margin-bottom:10px">사용자 — 물리학과 출신 1인 앱 개발자 「김하람」(가상)</h2>
@@ -40,7 +40,7 @@ const PROBLEM = card(`<h2 style="margin-bottom:10px">사용자 — 물리학과 
    <div class="it"><b>📨 중복 메일</b>같은 공지가 전달돼 와서 헷갈림</div>
    <div class="it"><b>🙈 블라인드 위반</b>본문·파일명에 이름·소속·학교 노출</div>
    <div class="it"><b>📤 실수 제출</b>확인 없이 보낸 메일은 되돌릴 수 없음</div></div>`);
-const OUTRO = card(`<div style="font-size:90px">📁</div><h1 style="font-size:80px">서류지기</h1>
+const OUTRO = card(`<div style="font-size:90px">📁</div><h1 style="font-size:80px">데드라인 키퍼</h1>\n  <p class="muted" style="margin:-30px 0 30px;font-size:34px;letter-spacing:.04em">Deadline Keeper</p>
   <div class="big">✅ 바뀐 것만 반영 &nbsp; 🔎 근거(문서·쪽·인용) &nbsp; 🛂 승인 전 전송 금지 &nbsp; 🧾 전 과정 기록</div>
   <p class="muted" style="margin-top:40px;font-size:30px">github.com/138707805/contest-doc-agent · contest-doc-agent.pages.dev<br>
   기록 실행 모드: Deep Agents + 실제 LLM 판단(도구 호출·토큰 기록 · llm_called: true)</p>

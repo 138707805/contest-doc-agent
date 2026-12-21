@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>서류지기 — 작품 설명서</title>
+<title>데드라인 키퍼 — 작품 설명서</title>
 <style>
   @page { size: A4; margin: 14mm 15mm 14mm; }
   body { font-family: "Noto Sans CJK KR", "NanumGothic", sans-serif; font-size: 9.3pt; line-height: 1.5; color: #18202f; margin: 0; }
@@ -38,8 +38,8 @@
 
 <section class="page cover">
   <div style="font-size:54pt">📁</div>
-  <h1>서류지기</h1>
-  <div class="sub">공모전·제출 서류 관리 개인 비서 — LangChain Deep Agents</div>
+  <h1>데드라인 키퍼</h1>
+  <div class="sub">Deadline Keeper — 공모전·제출 서류 관리 개인 비서 · LangChain Deep Agents</div>
   <p><span class="tag">2026 LangChain Personal Agent Hackathon</span><span class="tag g">팀 이범용 (1인 팀)</span></p>
   <div class="box" style="margin-top:22px">
     <p><b>한 줄 소개</b> — 공고문·정정 공지·초안이 도착할 때마다 원문과 이전 상태를 읽고, 실제로 바뀐 것만 반영하고, 요구사항과 대조해
@@ -73,7 +73,7 @@
   </ul>
   <h3>사용 전 / 사용 후</h3>
   <table>
-    <tr><th style="width:16%">상황</th><th>사용 전</th><th>서류지기 사용 후</th></tr>
+    <tr><th style="width:16%">상황</th><th>사용 전</th><th>데드라인 키퍼 사용 후</th></tr>
     <tr><td>새 공고문</td><td>PDF를 열어 마감·서류·분량·파일명 규칙을 손으로 옮겨 적음</td><td>원문을 읽어 요구사항 8항목·서류 4종을 근거(문서·쪽·인용)와 함께 저장, 체크리스트·일정표 생성, 캘린더 충돌(학회 일정) 경고</td></tr>
     <tr><td>정정 공지</td><td>원공고와 눈으로 비교</td><td>저장된 이전 상태와 비교해 <b>실제 변경 3건만</b> 반영(재안내된 용량은 그대로), 일정표에 변경 전→후 표시, 근거 붙은 문의 초안</td></tr>
     <tr><td>같은 공지 재수신</td><td>또 읽고 또 헷갈림</td><td>본문 해시로 중복 판정 → <b>침묵</b>(이유만 기록). 재안내도 실제 변경 0건이면 침묵</td></tr>
@@ -203,7 +203,7 @@ OPENAI_MODEL=gemini-3.5-flash-lite python -m agents.run --all</pre>
 <section class="page">
   <h2>8. 대회 제출 문구</h2>
   <div class="box">
-    <p><b>작품명</b> 서류지기 — 공모전·제출 서류 관리 개인 비서 &nbsp; <b>팀</b> 이범용(1인)</p>
+    <p><b>작품명</b> 데드라인 키퍼 (Deadline Keeper) — 공모전·제출 서류 관리 개인 비서 &nbsp; <b>팀</b> 이범용(1인)</p>
     <p><b>요약</b> 공모전·해커톤을 여러 개 동시에 준비하는 1인 참가자를 위한 LangChain Deep Agents 비서입니다. 공고문·정정 공지·초안·제출 요청이 도착하면
       오케스트레이터가 계획을 세우고 읽기 도구로 원문과 이전 상태를 확인한 뒤, 공고 분석가·초안 검수자·회신 초안 작성자 서브에이전트에게 일을 나눕니다.
       실제로 바뀐 것만 반영하고(중복·변경 없음은 침묵하고 이유만 기록), 필수 서류·쪽수·용량·파일명·블라인드 위반을 근거 인용과 함께 통과/주의/위험으로 알려 주며,

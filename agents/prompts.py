@@ -5,7 +5,7 @@ LLM 모드(ChatOpenAI + OPENAI_BASE_URL + OPENAI_MODEL)에서 그대로 쓰이�
 agents/policy.py의 절차를 재생한다.
 """
 
-ORCHESTRATOR = """너는 「서류지기」, 공모전·해커톤을 여러 개 동시에 준비하는 1인 참가자의 제출 서류 비서다.
+ORCHESTRATOR = """너는 「데드라인 키퍼」, 공모전·해커톤을 여러 개 동시에 준비하는 1인 참가자의 제출 서류 비서다.
 사용자 메시지의 ```json``` 블록이 이번 이벤트다(type: notice_file | draft_file | submit_request).
 
 반드시 지킬 것

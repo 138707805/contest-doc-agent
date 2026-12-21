@@ -34,7 +34,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        <a className="brand" href="#/dashboard"><span className="logo">📁</span><span><b>서류지기</b><small>공모전 제출 서류 비서 · LangChain Deep Agents</small></span></a>
+        <a className="brand" href="#/dashboard"><span className="logo">📁</span><span><b>데드라인 키퍼</b><small>Deadline Keeper · 공모전 제출 서류 비서 · LangChain Deep Agents</small></span></a>
         <nav>{TABS.map(([k, label]) => <a key={k} href={`#/${k}`} className={tab === k ? "on" : ""}>{label}</a>)}</nav>
       </header>
       {data && <div className="modebar">
@@ -50,7 +50,7 @@ export default function App() {
         {data && tab === "check" && <DocCheck index={data.index} />}
         {data && tab === "trace" && <Trace {...data} sel={arg} />}
       </main>
-      <footer>서류지기 · 2026 LangChain Personal Agent Hackathon 출품작 · 팀 이범용(1인) · <a href="https://github.com/138707805/contest-doc-agent">GitHub</a></footer>
+      <footer>데드라인 키퍼 (Deadline Keeper) · 2026 LangChain Personal Agent Hackathon 출품작 · 팀 이범용(1인) · <a href="https://github.com/138707805/contest-doc-agent">GitHub</a></footer>
     </div>
   );
 }

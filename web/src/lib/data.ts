@@ -14,22 +14,22 @@ export function loadDoc(path: string): Promise<string> {
 }
 
 // 브라우저 세션 기록(승인 카드 결정, 문서 점검 등) — localStorage
-const KEY = "seoryujigi-log";
+const KEY = "deadline-keeper-log";
 export function getLog(): LogEntry[] {
   try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; }
 }
 export function addLog(e: Omit<LogEntry, "at">) {
   const all = [...getLog(), { at: new Date().toISOString(), ...e }];
   localStorage.setItem(KEY, JSON.stringify(all));
-  window.dispatchEvent(new Event("seoryujigi-log"));
+  window.dispatchEvent(new Event("deadline-keeper-log"));
 }
-export function clearLog() { localStorage.removeItem(KEY); window.dispatchEvent(new Event("seoryujigi-log")); }
+export function clearLog() { localStorage.removeItem(KEY); window.dispatchEvent(new Event("deadline-keeper-log")); }
 export function useLog(): LogEntry[] {
   const [log, setLog] = useState(getLog());
   useEffect(() => {
     const f = () => setLog(getLog());
-    window.addEventListener("seoryujigi-log", f);
-    return () => window.removeEventListener("seoryujigi-log", f);
+    window.addEventListener("deadline-keeper-log", f);
+    return () => window.removeEventListener("deadline-keeper-log", f);
   }, []);
   return log;
 }

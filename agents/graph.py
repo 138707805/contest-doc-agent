@@ -161,5 +161,5 @@ def build_agent(info: dict, now: str):
         subagents=subagents,
         interrupt_on={"send_submission": {"allowed_decisions": ["approve", "reject"]}},
         checkpointer=InMemorySaver(),
-        name="seoryujigi",
+        name="deadline_keeper",
     )

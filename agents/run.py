@@ -51,7 +51,7 @@ def run_case(case_id: str, decision: dict | None = None, force_policy: bool = Fa
     try:
         agent = build_agent(info, ev["received_at"])
         cfg = {"configurable": {"thread_id": f"{case_id}"}, "callbacks": [TraceHandler(ctx)], "recursion_limit": 300,
-               "run_name": f"seoryujigi-{case_id}", "tags": ["contest-doc-agent", case_id], "metadata": {"case": case_id}}
+               "run_name": f"deadline-keeper-{case_id}", "tags": ["contest-doc-agent", case_id], "metadata": {"case": case_id}}
         msg = f"새 이벤트가 도착했습니다. 절차에 따라 처리하세요.\n```json\n{json.dumps(ev, ensure_ascii=False)}\n```"
         out = agent.invoke({"messages": [{"role": "user", "content": msg}]}, cfg)
         if out.get("__interrupt__"):
@@ -132,7 +132,7 @@ def export_web(records: list[dict]) -> None:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="서류지기 — 로컬 이벤트 재생 실행기")
+    ap = argparse.ArgumentParser(description="데드라인 키퍼 — 로컬 이벤트 재생 실행기")
     ap.add_argument("--case", choices=CASES)
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--decision", choices=["approve", "hold", "reject"])
